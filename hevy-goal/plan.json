@@ -1,0 +1,398 @@
+{
+  "projects": [
+    {
+      "name": "Gym Court",
+      "slug": "gym-court",
+      "category": "Funniest idea",
+      "hours": 10,
+      "review": "Dec 27",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "Stand trial for your gym habits, with witnesses and exhibits drawn from your own workouts.",
+      "audience": "For lifters who enjoy a weekly recap. A short interactive trial turns actual training quirks into a charge, a defense and a verdict. Each factual claim opens its supporting session.",
+      "api": "Read recent completed workouts, durations and exercise counts to select a case. Generate text from authored templates. Keep titles, locations and names out of any export. No writes.",
+      "steps": [
+        "Connect and open the weekly docket. Rank eligible cases from at least six tested rules with a one-session fallback.",
+        "Tap Exhibit A to see the exact workout behind a claim. Use a different fact for the defense, or allow the user to contest the charge.",
+        "Select a plea and reveal a stamped verdict. Use a private preview with a redacted export only if explicitly cleared."
+      ],
+      "test": "Every factual clause resolves to a logged fact. No “skipped” allegations from missing data. Ignore negative or implausible durations. Two visits that week yield a consistent case on unchanged logs. No appearance or health jokes.",
+      "empty": "With one session, use a counted repetition or exercise cameo. With no logs, show a labeled trial using synthetic facts.",
+      "cut": "Drop exports, audio, avatars and persistent criminal records before reducing evidence quality. Use an original courtroom illustration and type treatments.",
+      "shots": [
+        "Opening charge",
+        "Exhibit with source session",
+        "Verdict after appeal"
+      ]
+    },
+    {
+      "name": "Rep Atlas",
+      "slug": "rep-atlas",
+      "category": "Data visualization",
+      "hours": 12,
+      "review": "Dec 29",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "See which weights and rep ranges improved even when your heaviest lift stayed the same.",
+      "audience": "For lifters whose records appear flat. Overlay two periods of actual sets to see the strongest observed combinations of weight and reps.",
+      "api": "Read dated working sets for one chosen exercise. Use recorded weight and reps, separate incompatible equipment and exclude warm-ups. No max estimation or writes.",
+      "steps": [
+        "Connect, choose a frequently logged weighted lift and confirm any variant filters. Select two windows.",
+        "Plot points with a non-dominated frontier. A point is dominated if another has at least its weight and reps and exceeds one. Highlight improvements at the same load.",
+        "Tap a point for date and source. Toggle an accessible data table with the same results."
+      ],
+      "test": "Fixture with unchanged 100 kg single and 80 kg rising from 6 to 10 reps must show both truths. Test ties, units, outliers, window boundaries and missing rep counts. No inferred records on an untested load.",
+      "empty": "Show one window of observed sets if a second is empty. Permit a different lift or the labeled sample.",
+      "cut": "Keep two period selectors and direct point inspection. Drop animation, all-lift comparison and exports.",
+      "shots": [
+        "Two-period comparison",
+        "Selected source set",
+        "Matched-load gain"
+      ]
+    },
+    {
+      "name": "Pit Stop",
+      "slug": "pit-stop",
+      "category": "Utility",
+      "hours": 12,
+      "review": "Dec 30",
+      "scopes": [
+        "read-routine"
+      ],
+      "pitch": "Plan the fewest plate moves across a barbell routine using the plates actually available.",
+      "audience": "For barbell lifters. Pick a routine and a rack inventory to see exactly which plates to remove and add, in order, at each transition.",
+      "api": "Read ordered planned loads from selected routines. Users confirm bar mass, units, symmetric plate pairs, optional collars and consecutive sets sharing a bar. No Hevy writes.",
+      "steps": [
+        "Select a barbell block, confirm target total loads and choose a rack preset. Treat separate bars as separate plans.",
+        "Enumerate feasible sleeve stacks with exact integer weights. Minimize moves by dynamic programming over ordered stacks. A transition preserves the longest common inner prefix.",
+        "Step through a large next-change card. Remove an available plate pair and replan from the current physical bar."
+      ],
+      "test": "Compare against brute-force small inventories. Verify every load, maximum inventory, symmetry, back-offs and impossible targets. Start empty unless specified. Count one add/remove per plate per side. Bound search and label any feasible but unproven result.",
+      "empty": "Missing routine loads are editable before solving. An impossible target explains the shortage and asks permission before changing the target.",
+      "cut": "Keep an exact solver for bounded rack presets. Drop arbitrary custom plates before compromising correctness. Never label an approximate plan optimal.",
+      "shots": [
+        "Routine and available plates",
+        "Full sequence with move count",
+        "Replan after unavailable pair"
+      ]
+    },
+    {
+      "name": "Gravity Ledger",
+      "slug": "gravity-ledger",
+      "category": "Niche solution",
+      "hours": 8,
+      "review": "Dec 31",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "Track added weight and total system load separately for strict weighted pull-ups and dips.",
+      "audience": "For weighted calisthenics athletes. Compare matched strict sets while accounting for changes in body mass, with separate records for added weight and total system load.",
+      "api": "Read exercise identities and logged loads and reps. Confirm added-load convention and ask for dated body mass manually in memory. Do not request the Hevy body-measurement scope.",
+      "steps": [
+        "Select strict pull-ups or dips, confirm the logged weight convention and separate variants.",
+        "Enter two dated body masses in the current session. Show the exact calculation beside each set.",
+        "Toggle added load and total load and inspect the supporting attempts at equal reps."
+      ],
+      "test": "70 kg plus 30 kg gives 100 kg and 80 kg plus 30 kg gives 110 kg. Reject missing or invalid body mass, assisted variants and double-counted totals. Avoid claiming this measures biomechanics or pure strength.",
+      "empty": "Keep added-weight history usable with missing body mass. For no eligible sets, provide a sample and guidance on eligible exercises.",
+      "cut": "Keep two movements and manual dates. Defer body measurement imports, leaderboards, formulas for estimated max and competition scoring.",
+      "shots": [
+        "Matched strict attempts",
+        "Body mass and added load breakdown",
+        "Side-by-side record comparison"
+      ]
+    },
+    {
+      "name": "The Missing Increment",
+      "slug": "missing-increment",
+      "category": "Insight",
+      "hours": 6,
+      "review": "Jan 1",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "Find oversized jumps between weights and choose a practical target for your next session.",
+      "audience": "For lifters facing fixed dumbbell or machine increments. Compare the relative size of a weight jump against personal attempts and select a next-session experiment.",
+      "api": "Read recent loads and reps for selected exercises. The user confirms available weights, per-hand versus combined load and the target rep range. No writes.",
+      "steps": [
+        "Choose a lift, confirm a working weight and enter the next available weight. Compare two exercises where possible.",
+        "Show the absolute gap, percentage and earlier attempts at the two exact loads. Display counts and dates.",
+        "Choose a rep target or an available intermediate load and generate a private next-session card."
+      ],
+      "test": "7.5 to 10 kg displays 33.3% and 80 to 82.5 kg displays 3.1%. Test zero, equal and mixed units. Separate observed misses from missing attempts. Never claim the gap caused a plateau.",
+      "empty": "When the next load has never been attempted, show arithmetic and a target only. With no valid lift, use the sample.",
+      "cut": "Skip automatic equipment inference, progression forecasts and deep links. Protect the history comparison and target card.",
+      "shots": [
+        "Rack gap comparison",
+        "Personal attempt evidence",
+        "Chosen next target"
+      ]
+    },
+    {
+      "name": "Red Pen",
+      "slug": "red-pen",
+      "category": "AI and agents",
+      "hours": 18,
+      "review": "Jan 3",
+      "scopes": [
+        "modify-routine"
+      ],
+      "pitch": "Turn coaching instructions into reviewable Hevy routine changes and approve each new copy.",
+      "audience": "For lifters editing several routines. Interpret short instructions, resolve ambiguous targets, display each proposed change and create only the copies the user approves.",
+      "api": "Read routines via modify-routine and create approved routine copies. Parse the user’s instruction into a restricted edit plan. Resolve exercise references and perform all arithmetic on the server. No model training. Disclose the actual inference path before use.",
+      "steps": [
+        "Select up to two routines. Enter “Remove one working set of rows on both days and keep warm-ups.” Use structured inference to extract selection, exclusions and operation.",
+        "Resolve ambiguous names interactively. Support set counts, load percentages and exclusions. Explain rounding, show an itemized diff and allow rejecting each edit.",
+        "Confirm selected copies, re-read originals, detect changes and create one copy at a time. Verify the result and show successes separately from failures."
+      ],
+      "test": "By Dec 27 prove a schema-valid plan and routine round-trip on fixtures. Test warm-ups, unsupported fields, ambiguity, no-op, stale source, double click, plan injection, partial failure and unknown POST outcome. Never overwrite originals. Require a confirmed test account for live copies.",
+      "empty": "No routines or available slots means a rehearsal with sample data or an exportable preview. Do not imply any write succeeded. If inference fails, show a clear error and retry option.",
+      "cut": "Drop substitutions, voice, files and bulk editing. If provider, permissions or safe writes fail, reassess as a read-only AI diff before registration or seek re-review. A scripted chatbot does not pass.",
+      "shots": [
+        "Instruction and clarification",
+        "Selectable before/after diff",
+        "Verified copy receipt with original intact"
+      ]
+    },
+    {
+      "name": "Routine Proofreader",
+      "slug": "routine-proofreader",
+      "category": "Utility",
+      "hours": 6,
+      "review": "Jan 4",
+      "scopes": [
+        "read-routine",
+        "read-workout"
+      ],
+      "pitch": "Catch suspicious loads, duplicates and missing targets before starting a Hevy routine.",
+      "audience": "For anyone who copies or edits training plans. Review precise, dismissible checks against comparable recent sets without changing the original routine.",
+      "api": "Read routines and recent workout sets. Compare exercise IDs, units, types, planned loads and previous working ranges. Report possible data issues only. No writes.",
+      "steps": [
+        "Pick a routine and scan it. Run three checks for exact duplicate blocks, incomplete type-specific targets and very unusual positive loads with enough prior evidence.",
+        "Open the exact affected row and matching prior sets. Describe a possible unit mismatch without declaring an error.",
+        "Dismiss intentional exceptions and review the final count of checked versus unassessable rows."
+      ],
+      "test": "Detect an 80 kg fixture against repeated 20–25 kg sets. No warnings on legitimate supersets, bodyweight movements, timed exercises or deliberate back-offs. Clean results must state which checks ran.",
+      "empty": "With no history, run structural checks only. With no routines show a sample faulty program.",
+      "cut": "Keep read-only. Drop PDF, automatic fixes and persistent dismissal preferences.",
+      "shots": [
+        "Routine scan summary",
+        "Flagged row and historical evidence",
+        "Resolved or clean report"
+      ]
+    },
+    {
+      "name": "First Dibs",
+      "slug": "first-dibs",
+      "category": "Insight",
+      "hours": 10,
+      "review": "Jan 5",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "Compare a lift early and late in your sessions, then plan a personal exercise-order test.",
+      "audience": "For lifters prioritizing one movement. See paired historical comparisons and plan an alternating-order test with honest limits on the evidence.",
+      "api": "Read workout dates, exercise order and first working-set weights and reps. Pair nearby sessions without reuse by exercise, variation and load. No account changes.",
+      "steps": [
+        "Choose a priority lift and confirm the exercise order recorded reflects actual order. Define early as first and late as third or later. Exclude ambiguous supersets.",
+        "Pair nearby sessions within 42 days using nearest unused match and a deterministic tie-break. Show all pairs and the median paired rep difference.",
+        "Generate four alternating sessions, early–late–late–early, holding load and target effort comparable. Offer an export and later comparison from new logs."
+      ],
+      "test": "No reused sessions, no warm-up comparisons, no averaging unmatched loads. Under four pairs, withhold directional advice. Four is a product guardrail, not statistical significance. Show possible confounders and avoid causal claims.",
+      "empty": "If positions never change or pairs are insufficient, provide the prospective test and explicitly state why no retrospective result is available.",
+      "cut": "Keep the four-session experiment and raw pairs. Drop reminders, automated tracking and predictive models.",
+      "shots": [
+        "Variation and comparison rules",
+        "Matched-session evidence",
+        "Four-session order experiment"
+      ]
+    },
+    {
+      "name": "LocoLift",
+      "slug": "locolift",
+      "category": "Utility",
+      "hours": 14,
+      "review": "Jan 7",
+      "scopes": [
+        "read-routine",
+        "read-workout"
+      ],
+      "pitch": "Switch gyms and recover the right machine settings, previous loads and routine alternatives.",
+      "audience": "For people who train at multiple gyms. Use private gym profiles to separate incompatible machine histories and preview a routine adapted to available equipment.",
+      "api": "Read routines and past exercise sets. Users label gym and machine associations themselves. Keep settings and mappings private and isolated per app. Export a plan without writing to Hevy in this release.",
+      "steps": [
+        "Pick a routine, create two short gym labels and save one machine setting per gym. Bulk-assign prior sessions by selected dates with preview and undo.",
+        "Switch gyms. Split the selected machine’s chart into separate histories, keep unknown sessions separate and restore the correct setup card.",
+        "Mark a station unavailable, choose a previously performed alternative and preview the gym-specific plan with its own last load. Export locally."
+      ],
+      "test": "Test two leg presses with overlapping histories, visits to both gyms on one day, undo and account switching. Never infer GPS, convert machine loads or auto-assign unknown records. Aim for a first useful switch within 90 seconds.",
+      "empty": "Single-gym users can start with a settings card and unassigned history. Use the two-gym sample to explain why assignment matters.",
+      "cut": "Remove GPS, discovery, photos, automated machine matching and Hevy write-back. If necessary reduce to a manual two-gym switch with settings and split history.",
+      "shots": [
+        "Two gym profiles",
+        "Separated machine histories",
+        "Adapted routine preview"
+      ]
+    },
+    {
+      "name": "The Moving Split",
+      "slug": "moving-split",
+      "category": "Data visualization",
+      "hours": 10,
+      "review": "Jan 8",
+      "scopes": [
+        "read-workout"
+      ],
+      "pitch": "Turn irregular training weeks into a clear view of completed program cycles and gaps.",
+      "audience": "For lifters on rotating programs. Compare calendar weeks with completed session sequences and see exactly which gaps reflect timing, missing logs or uncertain labels.",
+      "api": "Read completed workout timestamps, titles and exercise identities. Infer possible labels using transparent rules and allow user corrections. No writes.",
+      "steps": [
+        "Choose a rotation, starting day and time zone. Suggest session labels using exercise overlap and allow a correction.",
+        "Toggle between weeks and completed rotations. Keep the same session IDs across both views. Mark extra, missing and unclassified sessions explicitly.",
+        "Inspect a long interval and its source workouts. Recompute after a correction and offer an accessible list."
+      ],
+      "test": "Replay a sequence across Sunday, month boundaries and daylight saving time. Verify no dropped or duplicated workouts. Incomplete cycles must remain incomplete. A logging gap cannot prove a skipped workout.",
+      "empty": "With sparse data, show a partial rotation and a manually labeled view. A sample illustrates multiple cycles.",
+      "cut": "Keep a clear two-state transition and manual labels. Drop automatic discovery of arbitrary programs, animations and poster export.",
+      "shots": [
+        "Calendar weeks",
+        "Same sessions by rotation",
+        "Gap detail and label correction"
+      ]
+    }
+  ],
+  "calendar": [
+    [
+      "Dec 24",
+      "Foundation · 8h",
+      "Start the monorepo, CI and synthetic fixtures. Validate today’s rules, unused app slots, repeated categories, hosting access and approval route. Choose permanent hostnames."
+    ],
+    [
+      "Dec 25",
+      "Foundation · 8h",
+      "Implement OAuth, session isolation, paged API, security and the first staging deploy. Test denial, expiry, refresh race, 429 and disconnect against a simulator."
+    ],
+    [
+      "Dec 26",
+      "Foundation · 2h + Gym Court · 6h",
+      "Prove the first live callback and read if authorized. Build reusable privacy, sample and screenshot flows. Author evidence rules and the courtroom."
+    ],
+    [
+      "Dec 27",
+      "Gym Court · 4h + Red Pen risk check · 4h",
+      "Finish the first release candidate and packet. Test the model, supported fields, safe copy route and provider terms before locking Red Pen permissions."
+    ],
+    [
+      "Dec 28",
+      "Rep Atlas · 8h",
+      "Build the canonical set index, period filters, frontier engine and point inspection."
+    ],
+    [
+      "Dec 29",
+      "Rep Atlas · 4h + Pit Stop · 4h",
+      "Finish the interactive chart and packet. Start rack enumeration and the small exhaustive oracle."
+    ],
+    [
+      "Dec 30",
+      "Pit Stop · 8h",
+      "Finish sequence optimization, infeasible states, mobile loading view and packet."
+    ],
+    [
+      "Dec 31",
+      "Gravity Ledger · 8h",
+      "Build the movement filter, manual mass comparison and unit checks. Complete packet."
+    ],
+    [
+      "Jan 1",
+      "The Missing Increment · 6h + Red Pen · 2h",
+      "Finish increment analysis and packet. Freeze the agent’s intent schema, recipient disclosures and allowed operations."
+    ],
+    [
+      "Jan 2",
+      "Red Pen · 8h",
+      "Implement constrained inference, deterministic routine transformations, source citations and the review screen."
+    ],
+    [
+      "Jan 3",
+      "Red Pen · 8h",
+      "Verify safe copy creation, partial recovery, actual model and rollback path. Finish sixth category packet."
+    ],
+    [
+      "Jan 4",
+      "Routine Proofreader · 6h + First Dibs · 2h",
+      "Reuse routine validation. Finish clean and faulty cases and packet. Define eligible order matches."
+    ],
+    [
+      "Jan 5",
+      "First Dibs · 8h",
+      "Check pairing and uncertainty, generate the four-session experiment and packet."
+    ],
+    [
+      "Jan 6",
+      "LocoLift · 8h",
+      "Implement private gym profiles, editable assignment, machine-specific history and account separation."
+    ],
+    [
+      "Jan 7",
+      "LocoLift · 6h + The Moving Split · 2h",
+      "Complete gym switching, preview and packet. Freeze the cycle reconciliation fixtures."
+    ],
+    [
+      "Jan 8",
+      "The Moving Split · 8h",
+      "Finish the two views, manual corrections, partial cycles and tenth packet. Freeze features."
+    ],
+    [
+      "Jan 9",
+      "Regression · 8h",
+      "Run all ten clean-account journeys and contract tests on release builds. Recheck narrow scopes, real callbacks, disconnect and sparse histories."
+    ],
+    [
+      "Jan 10",
+      "Device testing · 8h",
+      "Check touch and keyboard, narrow screens, desktop, reduced motion, table fallbacks, chart labels, print and export. Fix severe failures."
+    ],
+    [
+      "Jan 11",
+      "Operational tests · 8h",
+      "Exercise throttling and stale writes, verify cost caps, deletion, retention, secret scanning, incident contacts, backups and release rollback."
+    ],
+    [
+      "Jan 12",
+      "Review responses · 8h",
+      "Handle Hevy feedback. Rebuild affected apps, rerun shared tests, regenerate screenshots and compare public pages with declared data flows."
+    ],
+    [
+      "Jan 13",
+      "Final packaging · 8h",
+      "Lock tested release identifiers. Validate all 30 images, 10 public client IDs, URLs, source links, instructions and draft answers. Reconcile completed entries."
+    ],
+    [
+      "Jan 14",
+      "Internal submission target",
+      "Finish authorized submissions by 17:00 PST. Record each receipt and version. Never file twice. Unanswered review or eligibility issues stay visibly open."
+    ],
+    [
+      "Jan 15",
+      "Reserve day",
+      "Repair access, hosting and upload failures for unsubmitted entries. Verify receipts. Keep submitted features frozen."
+    ],
+    [
+      "Jan 16",
+      "Official cutoff",
+      "Check receipts early. Resolve outstanding authorized filings before 23:59 PST. Do not schedule new feature work."
+    ]
+  ],
+  "gates": [
+    "Scope and category verified. App slot, permissions, origin and approved use recorded.",
+    "Deterministic tests and app-specific acceptance checks pass on the release build.",
+    "Live OAuth and own-account flow pass with correct permissions and room for judges.",
+    "Privacy, terms, expiration, disconnect, deletion and provider controls verified.",
+    "Stable HTTPS link, accessible source and release tag tested from a clean browser.",
+    "Three safe screenshots, pitch, API explanation and test instructions verified.",
+    "Required portal review requested or documented as inapplicable. Judge access confirmed.",
+    "Final regression passes. Frozen build and form answers match exactly."
+  ]
+}
