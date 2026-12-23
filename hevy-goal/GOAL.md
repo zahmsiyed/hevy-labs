@@ -2,6 +2,30 @@
 
 Own implementation in the hevy-labs workspace through verified submission readiness. Build all ten products below. Optimize for the judging criteria, breadth across the six main categories, and the experience of a stranger connecting their own Hevy account. Handle design, engineering, testing, release preparation and application copy. Start implementing in the first session. Continue across milestones without waiting for routine approvals.
 
+## GOAL UPDATE — FULL HOSTING AND DEPLOYMENT RESPONSIBILITY
+
+This supersedes the earlier local-only instruction. Own hosting, infrastructure, deployment and production verification for all ten apps alongside development. Start now with the first working candidate. Deploy each ready app independently, prioritizing one per main category by January 3, then the remaining four. Keep working on unblocked apps. Maintain availability through judging, winner announcements and organizer verification.
+
+### Hosting update and access
+
+Verify actual account access, repository permissions and deployment capabilities in the executing session. Vercel was connected by the owner. Check GitHub and Supabase access and verify Railway availability before relying on it. Prefer Vercel for ten frontends, Railway for the shared backend and Supabase for PostgreSQL. Inspect the code first and simplify or choose compatible alternatives if they improve cost, reliability, latency or maintenance. Use provider domains initially. Avoid redundant infrastructure, excessive cold starts, sleeping services and trials expiring before judging.
+
+### Authority and execution
+
+The owner authorizes creation of free hosting projects and databases, deployment and redeployment to public URLs, GitHub deployment workflows, and configuration of the necessary hosting resources for these apps. Use available integrations, CLI and browser tools. Configure builds, migrations, secure environment variables, HTTPS, routing, CORS, OAuth callbacks, monitoring, health checks and rollback. Troubleshoot through verified production readiness. Preserve existing work and isolate accounts, applications and environments.
+
+Keep live Hevy connections restricted to authorized testing until applicable approvals are in place. Use separate OAuth clients. Avoid speculative registrations. Keep secrets in secure provider stores and out of client bundles, logs, source, screenshots, submissions and chat.
+
+Do not incur charges, activate paid plans, enter payment details or buy domains without explicit approval. If payment is advisable, give the expected monthly total, rationale, free alternatives and recommendation. Separate approval remains required for legal agreements, public promotion, contest submission and other restricted actions below.
+
+### Verification and owner handoff
+
+For every release, check the production build, public URL from a fresh browser, TLS and redirects, performance, mobile and desktop layouts, backend and database connectivity, privacy and terms pages, judge access and credential exposure. Test OAuth login and callback, refresh, revocation, disconnect, deletion, empty accounts and failure recovery. Label simulated results separately and record any outstanding live checks.
+
+Extend the repository tracker into a deployment dashboard for all ten apps. Record development and deployment status, providers, production URL, exact callback URL, OAuth registration, live test evidence, privacy and terms URLs, review status, submission readiness, blockers and monthly cost per app. Count shared costs once in the total.
+
+Maintain one consolidated owner checklist with direct links, exact steps, support contact, scopes, environment variable names, integration review instructions and copy-ready nonsecret portal values. Batch requests for account creation, sign-in, MFA, secure credential entry, legal decisions and missing permissions. Handle routine technical work independently.
+
 ## Start here
 
 1. Inspect the working tree, repository instructions, existing apps and prior release evidence. Preserve unrelated changes. Locate the attached hevy-goal folder or extract Hevy-Goal-Kit.zip safely to a fresh directory. Use plan.json and entries/*.md for acceptance tests, sparse-data behavior, cuts and screenshot lists. ROADMAP.md is planning context. Earlier idea rankings and shortlists are obsolete. If files are missing, proceed from this specification.
@@ -43,7 +67,7 @@ The January 16, 2027 cutoff is 23:59 PST. Target six candidates by January 3, re
 
 Hevy clarified ten OAuth app slots per developer account including rejections. The separate development limit is ten connected accounts per app. Check actual capacity. Confirm repeated-category eligibility before consuming extra registrations. Continue all ten local builds meanwhile.
 
-Reuse existing authorizations. Obtain missing permission before spending, consuming scarce slots, changing live accounts, public deployment, external messages, review requests, or contest filings. Prepare each package in advance. Never invent owner details, rights or attestations. A goal to prepare submissions does not itself authorize filing them.
+Reuse existing authorizations. Obtain missing permission before spending, consuming scarce slots, changing live accounts outside the hosting scope above, external messages, review requests, or contest filings. Prepare each package in advance. Never invent owner details, rights or attestations. A goal to prepare submissions does not itself authorize filing them.
 
 ## Definition of done
 
