@@ -1,0 +1,6 @@
+# Keep upstream design tooling out of application language statistics.
+design-taste-frontend/** linguist-vendored
+impeccable/** linguist-vendored
+interface-design/** linguist-vendored
+ui-ux-pro-max/** linguist-vendored
+web-design-guidelines/** linguist-vendored

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Web Design Guidelines"
+  short_description: "Review UI code for accessibility and interaction issues"
+  default_prompt: "Use $web-design-guidelines to review changed components for accessibility, input behavior and responsiveness."
+policy:
+  allow_implicit_invocation: false

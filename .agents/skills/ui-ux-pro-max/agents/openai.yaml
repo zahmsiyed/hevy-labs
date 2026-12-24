@@ -1,0 +1,6 @@
+interface:
+  display_name: "UI UX Pro Max"
+  short_description: "Look up chart, interaction and accessibility patterns"
+  default_prompt: "Use $ui-ux-pro-max to look up chart and interaction patterns for a specific lifter task."
+policy:
+  allow_implicit_invocation: false
