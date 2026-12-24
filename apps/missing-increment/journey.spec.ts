@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test'
+for (const width of [390, 1280])
+  test('gap comparison, history and target ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 })
+    await page.goto('/missing-increment/')
+    await expect(page.getByText('+33.3%')).toBeVisible()
+    await expect(page.getByText('+3.1%')).toBeVisible()
+    await page.getByLabel('Next load 1').fill('7.5')
+    await expect(page.getByText(/Use a positive current/)).toBeVisible()
+    await page.getByLabel('Next load 1').fill('10')
+    await page.getByText('All attempts').click()
+    await expect(page.getByText('1 logged session', { exact: true })).toBeVisible()
+    await page.getByLabel('Rep target').fill('16')
+    await page.getByText('Make target card').click()
+    await expect(page.getByText('7.5 kg per hand × 16 reps')).toBeVisible()
+    await page.getByText('Compare attempts').click()
+    await expect(page.getByText('7.5 kg per hand × 16 reps')).toHaveCount(0)
+    await page.getByRole('button', { name: 'lb', exact: true }).click()
+    await expect(page.getByLabel('Current load 2')).toHaveValue('176.37')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+
+test('a connected dumbbell lift requires an explicit load convention', async ({ page }) => {
+  const { sample } = await import('./sample')
+  await page.route('**/api/missing-increment/session', (r) =>
+    r.fulfill({ json: { configured: true, connected: true, writesEnabled: false } }),
+  )
+  await page.route('**/api/missing-increment/data', (r) => r.fulfill({ json: { ...sample, partial: false } }))
+  await page.goto('/missing-increment/')
+  await expect(page.getByLabel('Load convention 1')).toHaveValue('')
+  await page.getByLabel('Next load 1').fill('10')
+  await page.getByLabel('Rep target').fill('16')
+  await expect(page.getByText('Make target card')).toBeDisabled()
+  await page.getByLabel('Load convention 1').selectOption('per')
+  await expect(page.getByText('Gap · 2.5 kg per hand')).toBeVisible()
+  await expect(page.getByText('+33.3%')).toBeVisible()
+  await expect(page.getByLabel('Load convention 2')).toHaveValue('')
+})

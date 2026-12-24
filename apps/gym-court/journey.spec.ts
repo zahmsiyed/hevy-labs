@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+for (const width of [390, 1280])
+  test('trial, exhibit and appeal at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    await page.goto('/gym-court/')
+    const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'False advertising.' })).toBeVisible()
+    await click('View evidence')
+    await expect(page.getByRole('dialog')).toContainText('96 min')
+    await page.keyboard.press('Escape')
+    await click('Hear defense')
+    await expect(page.getByRole('dialog')).toContainText('16 recorded sets')
+    await click('Back to court')
+    await click('Guilty')
+    await expect(page.getByRole('heading', { name: 'Guilty' })).toBeVisible()
+    await click('Appeal ruling')
+    await click('Not guilty')
+    await expect(page.getByRole('heading', { name: 'Acquitted' })).toBeVisible()
+    await click('Next charge')
+    await expect(page.getByRole('heading', { name: /Curl conspiracy/ })).toBeVisible()
+    for (let i = 0; i < 6; i++) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await click('Next case')
+    }
+    await click('Previous case')
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze()
+    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+  })

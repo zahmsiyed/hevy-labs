@@ -1,0 +1,682 @@
+.app {
+  min-height: 100svh;
+  background: #f9f7ed;
+  color: #202f28;
+  font-family: 'DM Sans Variable', sans-serif;
+  padding-bottom: 48px;
+  --line: #dcded0;
+  --muted: #566456;
+  --ink: #203a31;
+  --paper: #fffef8;
+}
+.wrap {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+.app header,
+.brand,
+.headline,
+.line,
+.tabs,
+.tabs button,
+.settings,
+.legend,
+.legend span,
+.caption,
+.notes,
+.notes button,
+.apply,
+.preset,
+.interval > div,
+.app summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app header,
+.headline,
+.line,
+.caption,
+.notes,
+.notes button {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.app header {
+  padding: 21px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand,
+.app h1,
+.app h2,
+.notes strong {
+  font-family: 'Fraunces Variable', serif;
+  font-weight: 535;
+  letter-spacing: -0.047em;
+  margin: 0;
+}
+.brand {
+  font-size: 24px;
+}
+.app main button,
+.dialog button,
+.app summary {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font:
+    600 14px/1.4 'DM Sans Variable',
+    sans-serif;
+}
+.headline {
+  margin: 34px 0 28px;
+}
+.headline small,
+.notes small,
+.column,
+.row,
+.caption {
+  font:
+    500 12px 'IBM Plex Mono',
+    monospace;
+  color: var(--muted);
+}
+.app h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.tabs {
+  border: 1px solid #d7dacf;
+  background: #edece0;
+  border-radius: 30px;
+  gap: 2px;
+  padding: 5px;
+}
+.app .tabs button {
+  padding: 10px 16px;
+  border-radius: 30px;
+  gap: 7px;
+}
+.app .tabs button[aria-pressed='true'],
+.app button.apply {
+  background: var(--ink);
+  color: #fffef6;
+}
+.app .tabs button[aria-pressed='false']:hover {
+  background: #faf9f1;
+}
+.board {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px 28px 18px;
+  box-shadow: 0 4px 0 #25382f08;
+}
+.legend {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.legend span {
+  font-size: 15px;
+  font-weight: 650;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.legend i,
+.interval i {
+  height: 21px;
+  width: 21px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font:
+    600 12px 'IBM Plex Mono',
+    monospace;
+  color: var(--color);
+  background: var(--shade);
+}
+.legend small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tone0 {
+  --shade: #ffbb96;
+  --color: #632c18;
+}
+.tone1 {
+  --shade: #d5c4ff;
+  --color: #492c7a;
+}
+.tone2 {
+  --shade: #b4debd;
+  --color: #174831;
+}
+.tone3 {
+  --shade: #f3da8b;
+  --color: #544011;
+}
+.tone4 {
+  --shade: #aedcfa;
+  --color: #133957;
+}
+.tone5 {
+  --shade: #f5b8da;
+  --color: #6b2752;
+}
+.toneOther {
+  --shade: #e5e6e0;
+  --color: #393e34;
+}
+.app .settings,
+.app .preset button {
+  border: 1px solid #d6d8ca;
+  border-radius: 30px;
+  padding: 10px 15px;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.app .settings:hover,
+.app .preset button:hover,
+.app .notes button:hover {
+  background: #f1f2eb;
+}
+.scroller {
+  overflow: auto;
+  padding: 6px;
+  margin: 10px -6px 0;
+}
+.grid {
+  display: grid;
+  gap: 7px;
+  --label: 65px;
+}
+.column {
+  text-align: center;
+  padding: 6px 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.column:first-child {
+  text-align: left;
+}
+.row {
+  overflow-wrap: anywhere;
+  align-self: center;
+  display: grid;
+  gap: 3px;
+}
+.row small {
+  font-size: 11px;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 9px;
+  min-width: 0;
+  background: #f5f4ec;
+  min-height: 62px;
+}
+.cell > span {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #636759;
+}
+.app button.session {
+  background: var(--shade);
+  color: var(--color);
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 11px;
+  text-align: left;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-height: 62px;
+  overflow: hidden;
+}
+.app button.session:hover {
+  box-shadow: inset 0 0 0 2px var(--color);
+}
+.session b {
+  font-size: 15px;
+  z-index: 1;
+}
+.day {
+  font:
+    500 12px 'IBM Plex Mono',
+    monospace;
+}
+.session i {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translateY(-50%);
+  background: currentColor;
+  opacity: 0.7;
+}
+.legend em.tone0,
+.session.tone0 i {
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+.legend em.tone1,
+.session.tone1 i {
+  border-radius: 50%;
+}
+.legend em.tone2,
+.session.tone2 i {
+  border-radius: 4px;
+}
+.legend em.tone3,
+.session.tone3 i {
+  transform: translateY(-50%) rotate(45deg);
+}
+.legend em.tone4,
+.session.tone4 i {
+  border-radius: 50% 50% 0 0;
+}
+.legend em.tone5,
+.session.tone5 i {
+  border-radius: 0 60%;
+}
+.session.toneOther i {
+  display: none;
+}
+.legend em,
+.session .short {
+  display: none;
+}
+.cell {
+  container-type: inline-size;
+}
+@container (min-width: 212px) {
+  .app .cycles .session {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    padding: 12px 46px 12px 18px;
+    gap: 20px;
+  }
+}
+@container (max-width: 211px) {
+  .app .cycles .session i {
+    display: none;
+  }
+}
+@media (min-width: 901px) {
+  .app .weeks .session {
+    padding-right: 42px;
+  }
+}
+
+.cycles .session b {
+  font-size: 17px;
+}
+.cycles .day {
+  min-width: 48px;
+}
+.cycles .cell > span {
+  margin: auto;
+}
+.gap {
+  grid-column: 1/-1;
+  font-size: 13px;
+  text-align: center;
+  padding: 5px;
+  color: var(--muted);
+}
+.caption {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+.list {
+  display: grid;
+  gap: 5px;
+  margin-top: 20px;
+}
+.app .list .session {
+  display: grid;
+  grid-template-columns: 135px 1fr 2fr 108px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 18px;
+  min-height: 48px;
+}
+.list small {
+  justify-self: end;
+}
+.notes {
+  margin: 26px 0 20px;
+  gap: 28px;
+}
+.notes > div {
+  max-width: 550px;
+  flex: 1;
+  min-width: min(100%, 340px);
+}
+.app h2 {
+  font-size: 26px;
+}
+.app p,
+.app li,
+.dialog small {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.app .notes button {
+  border: 1px solid #cccec1;
+  border-radius: 15px;
+  min-width: min(100%, 310px);
+  text-align: left;
+  padding: 14px 20px;
+}
+.notes strong {
+  font-size: 21px;
+  display: block;
+  margin-top: 5px;
+  letter-spacing: -0.03em;
+}
+.app summary {
+  list-style: none;
+  color: var(--muted);
+}
+.app details p {
+  max-width: 72ch;
+}
+.app details[open] summary svg {
+  transform: rotate(90deg);
+}
+.dialog {
+  width: min(480px, 93%);
+  max-height: 92svh;
+  border: 0;
+  border-radius: 22px;
+  color: inherit;
+  background: var(--paper);
+  padding: 0;
+  box-shadow: 0 18px 80px #1c2a2044;
+  overflow-wrap: anywhere;
+}
+.dialog::backdrop {
+  background: #1b291e57;
+  backdrop-filter: blur(3px);
+}
+.dialog > div {
+  padding: 26px;
+}
+.dialog .line {
+  margin-bottom: 20px;
+}
+.dialog .line button {
+  padding: 6px;
+  display: flex;
+}
+.dialog label,
+.dialog h3 {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 18px 0 8px;
+}
+.dialog input,
+.dialog select {
+  width: 100%;
+  border: 1px solid #c5cbbd;
+  border-radius: 9px;
+  background: white;
+  color: inherit;
+  font-size: 16px;
+  min-height: 42px;
+  padding: 10px;
+  margin-top: 6px;
+}
+.preset {
+  margin: 16px 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app .preset button {
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.app button.apply,
+.app button.restore {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 28px;
+  margin-top: 15px;
+  justify-content: center;
+}
+.apply:disabled {
+  opacity: 0.55;
+}
+.interval {
+  background: #f1f2ea;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.interval i {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1px solid var(--color);
+}
+.dialog small {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.interval strong {
+  display: block;
+  border-left: 1px dashed #7d8a73;
+  margin: 7px 7px;
+  padding: 10px 18px;
+  color: #3f5746;
+  font-size: 14px;
+}
+.dialog ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.dialog li {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .app .headline {
+    gap: 18px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .grid {
+    --label: 51px;
+  }
+  .session i {
+    height: 16px;
+    width: 16px;
+    top: 16px;
+    right: 8px;
+  }
+  .cycles .session i {
+    display: none;
+  }
+  .notes {
+    gap: 15px;
+  }
+}
+@media (max-width: 680px) {
+  .wrap {
+    width: 94%;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .app header {
+    padding: 14px 0;
+    gap: 12px;
+  }
+  .brand svg {
+    width: 33px;
+    height: 29px;
+  }
+  .headline {
+    margin: 24px 0 17px;
+  }
+  .tabs {
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px;
+  }
+  .app .tabs button {
+    padding: 10px 9px;
+    justify-content: center;
+    flex: 1;
+    font-size: 13px;
+  }
+  .board {
+    padding: 14px 12px 13px;
+    border-radius: 16px;
+  }
+  .board .line {
+    gap: 14px;
+  }
+  .legend {
+    gap: 12px;
+  }
+  .legend i:not(.toneOther) {
+    display: none;
+  }
+  .legend em {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: var(--color);
+    opacity: 0.8;
+  }
+  .legend em.tone3 {
+    transform: rotate(45deg);
+  }
+  .legend span {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .legend small {
+    font-size: 12px;
+  }
+  .app .settings {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .scroller {
+    margin-top: 7px;
+  }
+  .grid {
+    --label: 36px;
+    gap: 4px;
+  }
+  .cell,
+  .app button.session {
+    border-radius: 6px;
+    min-height: 52px;
+  }
+  .app button.session,
+  .cell > span {
+    padding: 6px 4px;
+  }
+  .day,
+  .cell > span,
+  .column,
+  .row,
+  .row small {
+    font-size: 10px;
+  }
+  .row {
+    font-size: 10px;
+  }
+  .grid .session i {
+    width: 15px;
+    height: 15px;
+    top: 68%;
+    right: calc(50% - 7.5px);
+  }
+  .weeks .session b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .weeks .toneOther .short {
+    display: block;
+    align-self: center;
+  }
+  .app .cycles .session {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+  }
+  .cycles .session b {
+    font-size: 13px;
+  }
+  .caption {
+    font-size: 11px;
+    gap: 3px;
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+  .notes {
+    margin-top: 20px;
+  }
+  .app h2 {
+    font-size: 23px;
+  }
+  .app p {
+    font-size: 14px;
+  }
+  .app .notes button {
+    width: 100%;
+  }
+  .app .list .session {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 12px;
+  }
+  .list b,
+  .list small {
+    font-size: 13px;
+    justify-self: end;
+  }
+  .dialog > div {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(::view-transition-group(*)) {
+    animation-duration: 0.52s;
+    animation-timing-function: cubic-bezier(0.2, 0.72, 0.24, 1);
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}

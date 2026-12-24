@@ -1,0 +1,375 @@
+.page {
+  background: #fbfaf5;
+  --blue: #182ca7;
+  --ink: #122260;
+  color: var(--ink);
+  min-height: 100vh;
+  font:
+    500 16px/1.5 'DM Sans Variable',
+    sans-serif;
+}
+.page header,
+.top,
+.page header strong,
+.metric,
+.units,
+.inputs,
+.title,
+.inspect,
+.save,
+.text,
+.history li,
+.history > div {
+  display: flex;
+  align-items: center;
+}
+.page header,
+.page main {
+  max-width: 1200px;
+  margin: auto;
+  width: 91%;
+}
+.page header {
+  padding: 22px 0;
+  justify-content: space-between;
+  border-bottom: 1px solid #c8cce1;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.page header strong {
+  color: var(--blue);
+  font-size: 23px;
+  letter-spacing: -1px;
+  gap: 10px;
+  font-weight: 850;
+}
+.page header strong span {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-6deg);
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+}
+.page main {
+  padding: 42px 0 80px;
+}
+.top,
+.metric,
+.history > div {
+  justify-content: space-between;
+  gap: 14px;
+}
+.page h1,
+.page h2,
+.page p {
+  margin: 0;
+}
+.page h1,
+.page h2 {
+  font: 750 clamp(36px, 4.4vw, 69px)/1.05 'DM Sans Variable';
+  letter-spacing: -0.066em;
+}
+.page h1 span {
+  color: #fc592c;
+}
+.page main button {
+  border: none;
+  background: none;
+  font-weight: 700;
+}
+.units {
+  border: 1px solid #c3c8d7;
+  border-radius: 30px;
+  padding: 4px;
+}
+.units button {
+  font-size: 14px;
+  border-radius: 30px;
+  min-width: 44px;
+  padding: 7px;
+}
+.units button[aria-pressed='true'],
+.page .save {
+  background: var(--blue);
+  color: white;
+}
+.intro {
+  margin: 12px 0 27px !important;
+  color: #4a557b;
+  font-size: 18px;
+}
+.grid,
+.bottom {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 23px;
+}
+.panel {
+  background: #ffe4d6;
+  color: #632416;
+  border-radius: 24px;
+  padding: clamp(20px, 2.6vw, 38px);
+  min-width: 0;
+}
+.panel:nth-child(2) {
+  background: #e1e8ff;
+  color: #122675;
+}
+.title {
+  position: relative;
+  max-width: 100%;
+  width: fit-content;
+}
+.title select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 31px 0 0;
+  text-overflow: ellipsis;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: 780;
+  color: inherit;
+  letter-spacing: -0.04em;
+  line-height: 1.4;
+}
+.title svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.metric b {
+  font: 800 clamp(56px, 6.7vw, 104px) 'DM Sans Variable';
+  letter-spacing: -0.085em;
+  line-height: 1.4;
+}
+.weights {
+  width: 36%;
+  margin-right: 1%;
+  max-height: 135px;
+}
+.inputs {
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 17px;
+}
+.inputs svg {
+  width: 18px;
+  height: 46px;
+}
+.inputs label {
+  flex: 1 1 28%;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.inputs input,
+.inputs select {
+  margin-top: 6px;
+  padding: 10px;
+  min-width: 0;
+  width: 100%;
+  height: 47px;
+  background: #fffdf9db;
+  color: inherit;
+  border-radius: 10px;
+  border: 1px solid #14275e2b;
+  font-weight: 650;
+  font-size: 16px;
+}
+.formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 18px 0;
+  border-bottom: 1px solid #161d6029;
+}
+.panel button.inspect {
+  gap: 7px;
+  padding: 15px 0 0;
+  font-size: 15px;
+}
+.inspect[aria-pressed='false'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page .fact {
+  margin: 25px 0;
+  padding-left: 16px;
+  border-left: 4px solid #f96743;
+  font-size: 17px;
+}
+.bottom {
+  margin-top: 26px;
+  padding-top: 30px;
+  border-top: 1px solid #c8cce1;
+  gap: 60px;
+}
+.bottom p {
+  color: #50587a;
+  margin: 10px 0 16px;
+}
+.bottom h2 {
+  font-size: 32px;
+}
+.history {
+  padding: 10px 0 16px;
+  border-bottom: 1px solid #d7d9e6;
+}
+.history > div span {
+  font-size: 14px;
+}
+.history ol {
+  padding: 0;
+  margin: 8px 0 0;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 105px 1fr 72px;
+  gap: 12px;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.history li span {
+  display: block;
+  background: #243fc8;
+  height: 9px;
+  border-radius: 22px;
+}
+.history li b {
+  text-align: right;
+}
+.page .save {
+  width: 100%;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 21px;
+  border-radius: 12px;
+}
+.page .save:disabled {
+  background: #626985;
+  color: white;
+  cursor: not-allowed;
+}
+.page .save:hover:enabled {
+  background: #081644;
+}
+.ticket {
+  border: 2px solid var(--blue);
+  background: #edf1ff;
+  padding: 24px 28px;
+  margin: 18px auto;
+  border-radius: 14px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+}
+.ticket svg {
+  grid-area: 1/2;
+}
+.ticket b,
+.ticket p,
+.ticket button {
+  grid-column: 1/-1;
+}
+.ticket b {
+  font-size: clamp(26px, 2.7vw, 42px);
+  letter-spacing: -0.05em;
+}
+.page .text {
+  margin-top: 14px;
+  text-decoration: underline;
+  gap: 7px;
+  padding: 3px 0;
+}
+@media (max-width: 870px) {
+  .page header {
+    padding: 15px 0;
+  }
+  .page main {
+    padding-top: 24px;
+  }
+  .page h1 {
+    font-size: 35px;
+  }
+  .intro {
+    font-size: 16px;
+    margin-bottom: 20px !important;
+  }
+  .grid {
+    gap: 14px;
+  }
+  .panel {
+    padding: 18px;
+    border-radius: 17px;
+  }
+  .metric b {
+    font-size: clamp(49px, 13vw, 79px);
+  }
+  .metric {
+    gap: 4px;
+  }
+  .weights {
+    max-height: 88px;
+  }
+  .inputs {
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .inputs label {
+    font-size: 12px;
+  }
+  .inputs input,
+  .inputs select {
+    padding: 7px 4px;
+    height: 41px;
+  }
+  .inputs svg {
+    width: 14px;
+  }
+  .formula {
+    padding: 11px 0;
+    font-size: 12px;
+  }
+  .panel button.inspect {
+    padding-top: 12px;
+    font-size: 14px;
+  }
+  .bottom {
+    gap: 25px;
+  }
+  .page .fact {
+    font-size: 15px;
+  }
+  .units button {
+    min-width: 36px;
+  }
+  .title select {
+    font-size: 20px;
+  }
+  .ticket {
+    padding: 18px;
+  }
+}
+.metric b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .panel .inputs label:last-child {
+    flex: 1.4 0 31%;
+  }
+  .inputs select {
+    font-size: 14px;
+  }
+  .weights {
+    min-width: 22%;
+    flex-shrink: 1;
+  }
+}

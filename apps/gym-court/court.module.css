@@ -1,0 +1,437 @@
+.page {
+  --ink: #192f2d;
+  --red: #ac3827;
+  --paper: #fff8e8;
+  --type: 'IBM Plex Mono', monospace;
+  --display: 'Fraunces Variable', Georgia, serif;
+  background: #f4ecd9;
+  color: var(--ink);
+  min-height: calc(100svh - 55px);
+  padding: 0 5% 18px;
+  background-image: radial-gradient(#b6975e25 0.6px, transparent 0.8px);
+  background-size: 4px 4px;
+}
+.page > header,
+.page main {
+  max-width: 1150px;
+  margin: auto;
+}
+.page > header {
+  padding: 23px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ink);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font: 900 35px/0.95 var(--display);
+  letter-spacing: -2px;
+}
+.brand svg {
+  width: 42px;
+  height: 42px;
+  border-radius: 100%;
+  padding: 7px;
+  color: var(--paper);
+  background: var(--ink);
+}
+.bar,
+.bar > span,
+.pager,
+.meta,
+.sub,
+.actions,
+.links,
+.links button,
+.actions button,
+.back {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.meta,
+.plea {
+  font: 600 13px/1.3 var(--type);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.bar {
+  justify-content: space-between;
+  gap: 18px;
+  margin: 27px auto 19px;
+}
+.bar > span,
+.meta,
+.sub,
+.links button,
+.back,
+.actions button {
+  gap: 9px;
+}
+.bar i {
+  background: #30785b;
+  box-shadow: 0 0 0 4px #3c935d25;
+  border-radius: 100%;
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+}
+.date {
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  color: #524937;
+}
+.pager {
+  gap: 15px;
+}
+.page main button,
+.dialog button {
+  font-weight: 700;
+  border: none;
+  background: none;
+  padding: 0;
+}
+.pager button,
+.dialog .bar button {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1.6px solid var(--ink) !important;
+  border-radius: 50%;
+}
+.pager button:hover,
+.dialog .bar button:hover,
+.actions button:first-child:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pager button:disabled {
+  opacity: 0.35;
+}
+.pager svg,
+.actions svg,
+.links svg,
+.meta svg {
+  width: 19px;
+  height: 19px;
+}
+.board {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  overflow: hidden;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 var(--ink);
+}
+.illustration {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  background: repeating-conic-gradient(from 1deg at 50% 50%, #2c6159 0deg 9deg, #27554e 9deg 18deg);
+  border-right: 2px solid var(--ink);
+}
+.illustration svg {
+  width: 100%;
+  display: block;
+  max-height: 100%;
+  overflow: visible;
+}
+.sheet {
+  padding: clamp(30px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.meta {
+  color: var(--red);
+}
+.sheet h1,
+.dialog h2 {
+  font: 840 clamp(56px, 5.65vw, 84px)/0.94 var(--display);
+  letter-spacing: -0.058em;
+  margin: 21px 0 24px;
+  text-wrap: balance;
+}
+.sheet h1 em {
+  color: var(--red);
+  font-style: normal;
+}
+.sheet p,
+.dialog p {
+  font:
+    550 clamp(17px, 1.4vw, 21px)/1.45 'DM Sans Variable',
+    sans-serif;
+  margin: 0 0 5px;
+}
+.sheet .aside {
+  font:
+    italic 19px/1.45 Georgia,
+    serif;
+  color: #6a5140;
+}
+.links {
+  gap: 24px;
+  margin: 25px 0 33px;
+}
+.links button {
+  font-size: 15px;
+  border-bottom: 1px solid var(--ink) !important;
+  padding-bottom: 4px !important;
+}
+.links button:hover {
+  color: var(--red);
+}
+.plea {
+  border-top: 1px dashed #837865;
+  padding: 24px 0 15px;
+}
+.actions {
+  gap: 14px;
+}
+.actions button {
+  justify-content: center;
+  min-height: 55px;
+  padding: 10px !important;
+  font-size: 18px;
+  border: 2px solid var(--ink) !important;
+  flex: 1;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.actions button:nth-child(2),
+.dialog .back {
+  background: var(--red);
+  color: var(--paper);
+}
+.actions button:nth-child(2):hover,
+.dialog .back:hover {
+  background: #832b1f;
+}
+.sub {
+  justify-content: center;
+  margin: 26px 0 0;
+  color: #5c594b;
+  font-size: 14px;
+}
+.sub svg {
+  flex: none;
+}
+.verdict h1 {
+  font:
+    600 clamp(34px, 4vw, 65px)/1 'IBM Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+  border: 6px double currentColor;
+  display: inline-block;
+  padding: 9px 15px;
+  margin: 40px 0;
+}
+.verdict .guilty {
+  color: var(--red);
+}
+.verdict .innocent {
+  color: #306754;
+}
+.verdict .actions {
+  margin-top: 30px;
+}
+.dialog {
+  max-width: min(94vw, 530px);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  background: var(--paper);
+  color: inherit;
+  padding: 0;
+  box-shadow: 5px 5px var(--ink);
+}
+.dialog::backdrop {
+  background: #0f211edb;
+}
+.dialog article {
+  padding: clamp(16px, 4vw, 33px);
+  overflow-wrap: anywhere;
+}
+.dialog .bar {
+  margin: 0;
+}
+.dialog h2 {
+  font-size: 45px;
+}
+.dialog section {
+  border-top: 1px dashed;
+  margin: 20px auto;
+  padding: 15px 0 0;
+}
+.dialog h3 {
+  font: 800 22px var(--display);
+  margin: 0;
+}
+.dialog small {
+  display: block;
+  font: 14px var(--type);
+  margin: 5px 0 12px;
+}
+.log {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  border-top: 1px solid #dcd4bb;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.dialog .back {
+  padding: 14px 20px;
+  border-radius: 7px;
+  margin-top: 20px;
+}
+@media (max-width: 960px) {
+  .page {
+    padding: 0 3% 15px;
+  }
+  .sheet {
+    padding: 30px 22px;
+  }
+  .links {
+    gap: 13px;
+  }
+  .links button {
+    font-size: 14px;
+  }
+  .sheet h1 {
+    font-size: 51px;
+  }
+  .sheet .aside {
+    font-size: 17px;
+  }
+}
+@media (max-width: 740px) {
+  .page {
+    padding: 0 4% 15px;
+  }
+  .page > header {
+    padding: 15px 0;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 26px;
+    gap: 6px;
+  }
+  .brand svg {
+    height: 34px;
+    width: 34px;
+  }
+  .bar {
+    font-size: 11px;
+    margin: 12px auto;
+  }
+  .bar .date {
+    display: none;
+  }
+  .pager {
+    gap: 10px;
+  }
+  .pager button {
+    width: 35px;
+    height: 35px;
+  }
+  .board {
+    display: flex;
+    flex-direction: column;
+    box-shadow: 3px 4px 0 var(--ink);
+  }
+  .illustration {
+    height: clamp(175px, 26svh, 300px);
+    justify-content: center;
+    border-right: 0;
+    border-bottom: 2px solid;
+    overflow: hidden;
+  }
+  .illustration svg {
+    height: 110%;
+    max-height: none;
+    width: auto;
+  }
+  .sheet {
+    padding: 22px 19px 24px;
+  }
+  .sheet h1 {
+    font-size: clamp(36px, 10.5vw, 52px);
+    margin: 12px 0 14px;
+  }
+  .sheet p,
+  .sheet .aside {
+    font-size: 16px;
+  }
+  .meta,
+  .plea {
+    font-size: 11px;
+  }
+  .links {
+    margin: 15px 0 18px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .links button {
+    gap: 6px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .plea {
+    padding: 15px 0 11px;
+  }
+  .actions button {
+    font-size: 16px;
+    min-height: 47px;
+  }
+  .sub {
+    font-size: 12px;
+    margin-top: 18px;
+  }
+  .verdict h1 {
+    font-size: 34px;
+    margin: 22px 0;
+  }
+}
+.illustration {
+  overflow: hidden;
+}
+@media (max-width: 740px) {
+  .illustration svg {
+    height: 104%;
+  }
+  .page > header > div {
+    margin-left: auto;
+  }
+  .brand {
+    font-size: 24px;
+  }
+}
+@media (max-width: 430px) {
+  .page > header {
+    gap: 6px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .page > header > div button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}

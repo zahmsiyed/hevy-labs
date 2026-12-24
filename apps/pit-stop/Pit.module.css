@@ -1,0 +1,720 @@
+.app {
+  --acid: #defb58;
+  --text: #f4f5f2;
+  --quiet: #b3b9be;
+  --hair: #393e42;
+  --panel: #1c2023;
+  color-scheme: dark;
+  color: var(--text);
+  background: #101214;
+  min-height: 100svh;
+  font-family: 'Inter Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 42px;
+}
+.wrap,
+.main {
+  width: min(1160px, 92%);
+  margin: auto;
+}
+.app header {
+  border-bottom: 1px solid var(--hair);
+}
+.wrap,
+.line,
+.logo,
+.tabs,
+.actions,
+.rack li,
+.rack li > span,
+.rack li > div,
+.plateList,
+.steps,
+.steps > span,
+.modalTitle {
+  display: flex;
+  align-items: center;
+}
+.wrap,
+.line,
+.rack li,
+.modalTitle {
+  justify-content: space-between;
+  gap: 10px;
+}
+.wrap {
+  padding: 19px 0;
+  flex-wrap: wrap;
+}
+.logo {
+  font-family: 'Oswald Variable', sans-serif;
+  font-weight: 720;
+  font-size: 29px;
+  font-style: italic;
+  letter-spacing: -1.2px;
+  line-height: 1;
+}
+.logo svg {
+  margin-right: 9px;
+  color: var(--acid);
+}
+.logo span {
+  color: var(--acid);
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(302px, 32%);
+  gap: 28px;
+  margin-top: 32px;
+}
+.content {
+  min-width: 0;
+}
+.app h1,
+.app h2,
+.app .side,
+.app h3,
+.app p {
+  margin: 0;
+}
+.app h1,
+.app h2,
+.load,
+.targets b {
+  font-family: 'Oswald Variable', sans-serif;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  font-weight: 590;
+}
+.app h1 {
+  font-size: clamp(28px, 3vw, 39px);
+}
+.app h2 {
+  font-size: 24px;
+}
+.app .side,
+.app h3,
+.source label,
+.inputs label,
+.setNo,
+.seqHead {
+  font:
+    600 11.5px/1.25 'IBM Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  color: var(--quiet);
+}
+.main button,
+.modal button,
+.mobileLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  min-height: 36px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.app :is(button, input, select, a):focus-visible {
+  outline: 3px solid var(--acid);
+  outline-offset: 2px;
+}
+.app :is(input, select) {
+  display: block;
+  width: 100%;
+  background: #262b2f;
+  border: 1px solid #464a4e;
+  color: var(--text);
+  font:
+    520 15px/1.3 'Inter Variable',
+    sans-serif;
+  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 12px 9px;
+  min-height: 45px;
+  border-radius: 7px;
+  margin-top: 7px;
+}
+.app :is(input, select):hover {
+  border-color: #a6adb3;
+}
+.app input:disabled {
+  color: var(--quiet);
+}
+.main button:disabled,
+.modal button:disabled {
+  opacity: 0.44;
+}
+.source {
+  display: grid;
+  grid-template-columns: 1fr 1.28fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.source label {
+  min-width: 0;
+}
+.main .manual {
+  color: var(--quiet);
+  margin-bottom: 20px;
+}
+.actions {
+  gap: 14px;
+}
+.main .help,
+.modalTitle button {
+  color: var(--quiet);
+  padding: 8px;
+}
+.main .help:hover,
+.modalTitle button:hover {
+  color: var(--acid);
+}
+.feature,
+.finish,
+.rack,
+.modal {
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid #33373a;
+  border-radius: 14px;
+  min-width: 0;
+}
+.feature,
+.finish {
+  margin-top: 18px;
+}
+.feature .line:first-child {
+  font:
+    500 13px/1.4 'IBM Plex Mono',
+    monospace;
+  color: var(--quiet);
+}
+.setNo {
+  color: var(--acid);
+  font-size: 13px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  margin: 15px 0 23px;
+  padding: 2px 0 20px;
+  border-bottom: 1px solid var(--hair);
+}
+.load {
+  color: var(--quiet);
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  max-width: 100%;
+  text-transform: none;
+}
+.load strong {
+  font-size: clamp(60px, 7vw, 96px);
+  letter-spacing: -0.052em;
+  font-weight: 550;
+  color: white;
+  line-height: 1.18;
+}
+.barGraphic {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+}
+.feature .line b {
+  font-size: 13px;
+  color: var(--quiet);
+  font-weight: 500;
+}
+.steps {
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.feature .steps {
+  margin: 12px 0;
+}
+.steps > span,
+.steps em {
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+.steps em {
+  flex-shrink: 0;
+}
+.plateList {
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.plateList span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 6px 11px;
+  color: #0a1012;
+  font-size: 17px;
+  font-weight: 750;
+  border-radius: 5px;
+}
+.feature .stack,
+.feature .now,
+.name {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.feature .now {
+  margin-top: 10px;
+  color: #f2f6e4;
+}
+.app .primary {
+  display: flex;
+  width: 100%;
+  background: var(--acid);
+  color: #15190e;
+  border-radius: 8px;
+  min-height: 57px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 720;
+  gap: 14px;
+  padding: 11px 15px;
+  margin-top: 22px;
+}
+.app .primary:hover {
+  background: #edff89;
+}
+.app .secondary,
+.app .detail {
+  padding: 3px 0;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.app .detail,
+.app .secondary:hover,
+.app .detail:hover {
+  color: var(--acid);
+}
+.block {
+  margin-top: 24px;
+}
+.targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.app .targets button {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 66px;
+  flex: 1;
+  max-width: 190px;
+  padding: 11px 6px 14px;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+.app .targets button:hover:not(:disabled) {
+  border-color: var(--acid);
+}
+.app .targets button[aria-pressed='true'] {
+  background: #29321f;
+  border-color: var(--acid);
+  opacity: 1;
+}
+.targets span {
+  font:
+    400 11px 'IBM Plex Mono',
+    monospace;
+  color: var(--quiet);
+}
+.targets b {
+  font-size: 23px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.app .targets button[aria-pressed='true'] :is(span, b) {
+  color: var(--acid);
+}
+.summary {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.summary b {
+  color: var(--text);
+}
+.app .safety,
+.rack p,
+.finish p,
+.modal p {
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--quiet);
+  margin-top: 16px;
+}
+.app .safety {
+  max-width: 68ch;
+}
+.rack {
+  align-self: start;
+  scroll-margin: 18px;
+}
+.tabs {
+  padding: 4px;
+  background: #0f1113;
+  border-radius: 7px;
+}
+.tabs button {
+  font-size: 14px;
+  min-width: 42px;
+  min-height: 32px;
+  border-radius: 5px;
+  color: var(--quiet);
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--text);
+  background: #343a3e;
+  opacity: 1;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 12px;
+  margin: 23px 0 20px;
+}
+.inputs input {
+  font-weight: 650;
+  font-size: 17px;
+}
+.rack ul {
+  padding: 0;
+  list-style: none;
+  margin: 4px 0 0;
+}
+.rack li {
+  border-top: 1px solid var(--hair);
+  padding: 10px 0;
+}
+.rack li:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.rack li > span {
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.rack li > span i {
+  display: block;
+  width: 11px;
+  height: 29px;
+  border-radius: 3px;
+}
+.rack li.off > span {
+  opacity: 0.68;
+}
+.rack li b {
+  font-size: 15px;
+  min-width: 45px;
+  text-align: center;
+}
+.rack li button,
+.editRow button {
+  border: 1px solid #464d51;
+  width: 38px;
+  min-height: 38px;
+  border-radius: 7px;
+  background: #282e31;
+}
+.rack li button:hover:not(:disabled),
+.editRow button:hover {
+  color: var(--acid);
+  border-color: var(--acid);
+}
+.app .mobileLink {
+  display: none;
+}
+.app .issue {
+  color: #ffb7a6;
+}
+.app .issue p {
+  margin: 12px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app .issue button {
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #3f302d;
+  margin: 4px 6px 4px 0;
+}
+.finish > svg {
+  color: var(--acid);
+  margin-bottom: 20px;
+}
+.finish p {
+  margin-bottom: 18px;
+}
+.modal {
+  width: min(560px, 95%);
+  max-height: 91svh;
+  padding: 0;
+  color: var(--text);
+  box-shadow: 0 18px 68px #07080955;
+}
+.modal > div {
+  padding: 26px;
+}
+.modal::backdrop {
+  background: #050708b3;
+  backdrop-filter: blur(3px);
+}
+.modal p {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.sequence > div {
+  display: grid;
+  grid-template-columns: 24px 1.2fr 2fr 46px;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 14px;
+}
+.sequence > div > :last-child {
+  text-align: right;
+}
+.sequence .seqHead {
+  font-size: 11px;
+}
+.sequence .steps {
+  gap: 5px;
+}
+.sequence .steps :is(em, span) {
+  font-size: 13px;
+}
+.sequence .steps .plateList {
+  gap: 3px;
+}
+.sequence .plateList span {
+  padding: 4px 6px;
+  min-width: 28px;
+}
+.sequence small,
+.editRow small {
+  display: block;
+  color: var(--quiet);
+  font-size: 12px;
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.editRow {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 96px 38px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.editRow input {
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .main {
+    gap: 18px;
+  }
+  .rack,
+  .feature {
+    padding: 19px;
+  }
+  .source {
+    grid-template-columns: 1fr 1fr;
+  }
+  .source label:first-child {
+    grid-column: 1/-1;
+  }
+  .targets {
+    gap: 6px;
+  }
+  .app .targets button {
+    min-width: 56px;
+  }
+}
+@media (max-width: 800px) {
+  .main {
+    grid-template-columns: 100%;
+    margin-top: 22px;
+  }
+  .app .mobileLink {
+    display: flex;
+    justify-content: flex-start;
+    color: var(--acid);
+    font-size: 13px;
+    text-decoration: none;
+    width: fit-content;
+  }
+  .rack li button {
+    min-height: 42px;
+    width: 42px;
+  }
+  .rack li {
+    padding: 8px 0;
+  }
+  .hero {
+    margin: 12px 0 16px;
+    padding: 0 0 12px;
+  }
+  .load strong {
+    font-size: 64px;
+  }
+}
+@media (max-width: 540px) {
+  .wrap,
+  .main {
+    width: 92%;
+  }
+  .wrap {
+    padding: 14px 0;
+  }
+  .logo {
+    font-size: 23px;
+  }
+  .logo svg {
+    width: 25px;
+    height: 25px;
+    margin-right: 5px;
+  }
+  .source {
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  .app select,
+  .app input {
+    font-size: 16px;
+    min-height: 42px;
+    margin-top: 5px;
+    padding: 8px;
+  }
+  .app h1 {
+    font-size: 28px;
+  }
+  .app h2 {
+    font-size: 21px;
+  }
+  .app .feature {
+    padding: 16px;
+    margin-top: 10px;
+  }
+  .feature .line:first-child,
+  .setNo {
+    font-size: 12px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 7px 0 13px;
+  }
+  .barGraphic {
+    max-height: 87px;
+  }
+  .app .primary {
+    margin-top: 16px;
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .feature .steps {
+    margin: 8px 0;
+    gap: 8px;
+  }
+  .steps > span,
+  .steps em {
+    font-size: 15px;
+  }
+  .feature .stack,
+  .feature .now,
+  .name {
+    font-size: 12px;
+  }
+  .app .side,
+  .app h3,
+  .source label,
+  .inputs label {
+    font-size: 10.5px;
+  }
+  .app .targets button {
+    min-width: 40px;
+    padding: 9px 4px;
+    flex-basis: 13%;
+  }
+  .targets b {
+    font-size: 20px;
+  }
+  .app .summary,
+  .app .detail {
+    font-size: 12px;
+  }
+  .app .detail {
+    flex-shrink: 0;
+  }
+  .block {
+    margin-top: 14px;
+  }
+  .app .safety {
+    margin-top: 9px;
+  }
+  .modal > div {
+    padding: 16px;
+  }
+  .sequence > div {
+    grid-template-columns: 23px 68px 1fr 38px;
+    gap: 6px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .sequence .seqHead {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .sequence .steps > span {
+    gap: 4px;
+  }
+  .editRow {
+    gap: 7px;
+    grid-template-columns: 1fr 78px 38px;
+  }
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app .targets button:disabled:not([aria-pressed='true']) {
+  opacity: 0.8;
+}
+@media (max-width: 540px) {
+  .source {
+    grid-template-columns: 1.12fr 1fr;
+  }
+}
