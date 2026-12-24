@@ -1,7 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { type AppId } from '../packages/core/catalog'
-import { buildGateway, parseClients } from '../services/gateway/server'
-import { postgres } from '../services/gateway/store'
 
 // Constants are bound by the isolated build, never taken from a request.
 declare const RELEASE_ID: AppId
@@ -21,6 +19,8 @@ async function initialize() {
     !env.HEVY_TOKEN_KEY
   )
     throw Error('Pilot inactive')
+  const { buildGateway, parseClients } = await import('../services/gateway/server')
+  const { postgres } = await import('../services/gateway/store')
   const db = new URL(env.DATABASE_URL)
   if (
     db.protocol !== 'postgresql:' ||

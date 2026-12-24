@@ -50,6 +50,7 @@ await build({
   format: 'esm',
   packages: 'external',
   bundle: true,
+  minifySyntax: true,
   outfile: 'hosting/generated.mjs',
   define: {
     RELEASE_ID: JSON.stringify(id),

@@ -3,7 +3,6 @@ import { randomBytes } from 'node:crypto'
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import cookie from '@fastify/cookie'
 import helmet from '@fastify/helmet'
-import staticFiles from '@fastify/static'
 import { z } from 'zod'
 import { type AppId, catalog } from '../../packages/core/catalog'
 import { authorizeUrl, GatewayError, type OAuthClient, type Transport } from '../../packages/hevy/client'
@@ -77,7 +76,11 @@ export async function buildGateway(config: Options = {}) {
       },
     },
   })
-  if (!config.apiOnly) await server.register(staticFiles, { serve: false, root: dist })
+  if (!config.apiOnly) {
+    // The Vercel CDN serves assets. Its Node runtime cannot load the static plugin's ESM dependency via require().
+    const { default: staticFiles } = await import('@fastify/static')
+    await server.register(staticFiles, { serve: false, root: dist })
+  }
   // Never serialize an upstream body, exception detail, OAuth query or Zod input.
   server.setErrorHandler((error, _request, reply) => {
     if (error instanceof GatewayError) return reply.code(error.status).send({ error: error.message })
