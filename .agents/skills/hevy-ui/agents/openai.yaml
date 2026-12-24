@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hevy Labs UI"
+  short_description: "Design and verify a distinctive Hevy Labs entry"
+  default_prompt: "Use $hevy-ui to improve one Hevy Labs app. Start with its main mobile task and verify the result using its three submission screens."
+policy:
+  allow_implicit_invocation: false
