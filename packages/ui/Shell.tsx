@@ -37,6 +37,12 @@ function Info({ slug, page }: { slug: AppId; page: keyof typeof links }) {
       <h1>
         {name} · {links[page]}
       </h1>
+      {legalReady && hostedSample && (
+        <p role="status">
+          Public sample by {controller}. Sign-in is off. The following connected features are reserved for the
+          owner-only test.
+        </p>
+      )}
       {!legalReady && (
         <p role="status">
           {hostedSample

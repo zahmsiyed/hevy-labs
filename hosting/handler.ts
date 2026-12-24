@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { type AppId } from '../packages/core/catalog'
 
@@ -15,6 +16,8 @@ async function initialize() {
     env.LIFT_STAGE !== 'owner-test' ||
     env.POLICY_APPROVED !== 'true' ||
     !env.HEVY_TEST_USER_ID?.trim() ||
+    !env.HEVY_PILOT_KEY ||
+    env.HEVY_PILOT_KEY.length < 32 ||
     !env.DATABASE_URL ||
     !env.HEVY_TOKEN_KEY
   )
@@ -91,6 +94,25 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     )
   )
     return send(404, { error: 'Page not found.' })
+  // Stop strangers before the authorization redirect can consume a Hevy tester slot.
+  // The callback separately checks the user ID returned by Hevy.
+  if (path === base + 'connect') {
+    const key = process.env.HEVY_PILOT_KEY
+    if (
+      !key ||
+      key.length < 32 ||
+      req.headers['sec-fetch-site'] !== 'same-origin' ||
+      req.headers['sec-fetch-mode'] !== 'navigate'
+    )
+      return send(403, { error: 'Private test.' })
+    const expected = Buffer.from('Basic ' + Buffer.from('owner:' + key).toString('base64'))
+    const provided = Buffer.from(req.headers.authorization ?? '')
+    if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+      res.setHeader('WWW-Authenticate', 'Basic realm="Gym Court owner test"')
+      return send(401, { error: 'Owner access required.' })
+    }
+  }
+  delete req.headers.authorization
   try {
     gateway ??= initialize().catch((error) => {
       gateway = undefined
