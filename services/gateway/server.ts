@@ -127,6 +127,9 @@ export async function buildGateway(config: Options = {}) {
           reply.sendFile(slug + '/index.html', { cacheControl: false }),
         )
       }
+      server.get(url + 'icon.png', guarded, async (_request, reply) =>
+        reply.sendFile(slug + '/icon.png', { cacheControl: false }),
+      )
       server.get<{ Params: { '*': string } }>(url + 'assets/*', guarded, async (request, reply) => {
         const path = request.params['*']
         if (!/^[a-zA-Z0-9_.-]+$/.test(path) || path.startsWith('.')) throw notFound()

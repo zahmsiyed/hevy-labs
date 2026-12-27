@@ -38,3 +38,27 @@ for (const width of [390, 1280])
     expect(await ids()).toEqual(original)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
+
+test('the chosen date stays outlined after regrouping, even when the correction moves the button', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/moving-split/')
+  const pick = page.locator('[data-session="3"]')
+  const chosen = page.locator('[data-session][aria-current="true"]')
+  await pick.click()
+  await page.keyboard.press('Escape')
+  await expect(pick).toBeFocused()
+  for (const name of ['Rotations', 'List', 'Weeks', 'Rotations']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(chosen).toHaveAttribute('data-session', '3')
+    await expect(page.locator('[data-session]')).toHaveCount(18)
+  }
+  await pick.click()
+  await page.getByLabel('Session label').selectOption({ label: 'Extra' })
+  await page.getByRole('button', { name: 'Save label' }).click()
+  await expect(pick).toBeFocused()
+  await expect(chosen).toContainText('Extra')
+  await expect(chosen).toHaveAttribute('data-session', '3')
+})

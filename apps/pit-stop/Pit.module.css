@@ -718,3 +718,156 @@
     grid-template-columns: 1.12fr 1fr;
   }
 }
+.feature {
+  scroll-margin-block: 12px;
+}
+.app .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 55%;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  margin: 8px 0;
+}
+.app .barGraphic {
+  max-height: 192px;
+}
+.load small {
+  display: block;
+  font:
+    500 13px 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+.load {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.load strong[data-wide='true'] {
+  font-size: clamp(26px, 4vw, 52px);
+}
+.feature .now {
+  margin: 0 0 16px;
+  border-block: 1px solid var(--hair);
+  padding-block: 10px;
+  font-size: 15px;
+}
+.feature .steps {
+  align-items: start;
+  gap: 8px 20px;
+}
+.feature .steps > span {
+  gap: 10px;
+}
+.feature .steps em {
+  font:
+    540 24px 'Oswald Variable',
+    sans-serif;
+  text-transform: uppercase;
+}
+.feature .plateList span {
+  font-size: 25px;
+  min-width: 54px;
+  line-height: 1.15;
+}
+.feature .kept em {
+  color: #c4cacf;
+}
+.feature .kept .plateList span {
+  background: transparent !important;
+  color: var(--text);
+  border: 1px solid var(--quiet);
+}
+.feature .stack,
+.feature .name {
+  font-size: 14px;
+}
+.app .rack li button,
+.app .editRow button,
+.app .tabs button,
+.app button.help,
+.app button.detail,
+.app button.secondary,
+.app .mobileLink {
+  min-width: 44px;
+  min-height: 44px;
+}
+.app .primary {
+  min-height: 59px;
+}
+.app .primary:active {
+  transform: scale(0.985);
+}
+.arriving {
+  animation: load-plate 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes load-plate {
+  from {
+    transform: translateX(46px);
+    opacity: 0.35;
+  }
+}
+@media (max-width: 540px) {
+  .app .main {
+    margin-top: 12px;
+  }
+  .source {
+    margin-bottom: 8px;
+  }
+  .app .barGraphic {
+    max-height: 120px;
+  }
+  .feature .load {
+    font-size: 20px;
+  }
+  .load small {
+    font-size: 12px;
+  }
+  .feature .load strong {
+    font-size: clamp(42px, 12.5vw, 64px);
+  }
+  .feature .load strong[data-wide='true'] {
+    font-size: 25px;
+  }
+  .app .feature {
+    margin-top: 4px;
+    padding: 14px;
+  }
+  .feature .steps {
+    display: grid;
+    gap: 6px;
+  }
+  .feature .steps > span {
+    display: grid;
+    grid-template-columns: minmax(74px, auto) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .feature .steps > span:has(> svg) {
+    display: flex;
+  }
+  .feature .steps em {
+    font-size: 20px;
+  }
+  .feature .plateList span {
+    font-size: 22px;
+    min-width: 42px;
+    padding: 5px 9px;
+  }
+  .feature .now {
+    font-size: 14px;
+    margin-bottom: 10px;
+    padding-block: 8px;
+  }
+  .feature .stack {
+    font-size: 13px;
+  }
+  .app .primary {
+    margin-top: 14px;
+  }
+  .feature .name {
+    margin-top: 4px;
+  }
+  .app .rack li {
+    padding: 6px 0;
+  }
+}

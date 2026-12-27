@@ -71,6 +71,47 @@ function Source({ visit, unit }: { visit: Visit; unit: Unit }) {
   )
 }
 
+function FeaturedPair({ pair, unit }: { pair: Pair; unit: Unit }) {
+  const [selected, choose] = useState<Visit>()
+  const maximum = Math.max(pair.early.reps, pair.late.reps)
+  return (
+    <section className={s.duel} aria-label="First matched pair">
+      <h3>
+        Pair 1 · {label(pair.early.load, unit)} <small>Open a workout</small>
+      </h3>
+      {[pair.early, pair.late].map((v, i) => (
+        <button
+          key={v.session.id}
+          aria-expanded={selected === v}
+          onClick={() => choose(selected === v ? undefined : v)}
+        >
+          <span>
+            {position(v.position)}
+            <small>{shortDate(v.session.start_time)}</small>
+          </span>
+          <b>
+            {v.reps} {reps(v.reps)} <ChevronDown aria-hidden size={16} />
+          </b>
+          <span className={s.track} aria-hidden>
+            <span data-late={!!i} style={{ width: (100 * v.reps) / maximum + '%' }} />
+          </span>
+        </button>
+      ))}
+      {selected && (
+        <div className={s.visit}>
+          <Source visit={selected} unit={unit} />
+          <ol>
+            {selected.session.exercises
+              .filter((e) => e.sets.some((t) => t.type !== 'warmup'))
+              .map((e, i) => (
+                <li key={i}>{i + 1 === selected.position ? <strong>{e.title}</strong> : e.title}</li>
+              ))}
+          </ol>
+        </div>
+      )}
+    </section>
+  )
+}
 function Evidence({ pairs, unit }: { pairs: Pair[]; unit: Unit }) {
   const [active, setActive] = useState<number>()
   const [count, setCount] = useState(8)
@@ -180,7 +221,8 @@ function Method({ lift, pairs }: { lift: Lift; pairs: Pair[] }) {
         </li>
         <li>
           <strong>First against third or later</strong>Skip second position, ambiguous supersets, repeated
-          exercise blocks and incomplete first sets. Keep the order recorded in Hevy.
+          exercise blocks and incomplete first sets. Count exercises with working sets in logged order. Skip
+          empty or warm-up-only blocks.
         </li>
         <li>
           <strong>Nearest within {limit} days</strong>Take the closest eligible pair, then the next closest.
@@ -231,25 +273,28 @@ function Study({
         </div>
         {eligible ? (
           <>
-            <div className={s.figure} data-long={signed(median).length > 3}>
-              {signed(median)} <span>{reps(median)}</span>
+            <div className={s.comparison}>
+              <div className={s.figure} data-long={signed(median).length > 3}>
+                {signed(median)} <span>{reps(median)}</span>
+              </div>
+              <h2>
+                {median === 0
+                  ? 'Even at the median.'
+                  : median > 0
+                    ? 'More reps when first.'
+                    : 'Fewer reps when first.'}
+              </h2>
             </div>
-            <h2>
-              {median === 0
-                ? 'Even at the median.'
-                : median > 0
-                  ? 'More reps when first.'
-                  : 'Fewer reps when first.'}
-            </h2>
             <p>
-              The median difference across {pairs.length} pairs. The first position had more reps in {wins}{' '}
+              Median across {pairs.length} pairs. The first position had more reps in {wins}{' '}
               {wins === 1 ? 'pair' : 'pairs'}
               {ties ? ', with ' + ties + ' tied' : ''}.
             </p>
+            <FeaturedPair pair={pairs[0]} unit={unit} />
           </>
         ) : (
           <div className={s.sparse}>
-            <h2>{!confirmed ? 'Check your order.' : 'A test worth running.'}</h2>
+            <h2>{!confirmed ? 'Check your order.' : 'Try a four-session test.'}</h2>
             <p>
               {!confirmed
                 ? 'Did the saved exercise order reflect how you actually trained? Confirm below to compare your sets.'
@@ -261,15 +306,23 @@ function Study({
             </p>
           </div>
         )}
+        {confirmed && !enough && (
+          <ol className={s.sequencePreview} aria-label="Proposed order">
+            {order.map((slot, i) => (
+              <li key={i}>
+                Session {i + 1}
+                <strong>{slot}</strong>
+              </li>
+            ))}
+          </ol>
+        )}
         <label className={s.check}>
           <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
           Logged order matches training order
         </label>
         <div className={s.caution}>
-          {enough
-            ? 'Order alone can’t explain the difference. Earlier exercises, rest and training progress may matter. '
-            : ''}
-          Four pairs are a minimum for display. They do not establish statistical significance.
+          {enough ? 'Rest, effort and progress can also affect reps. ' : ''}
+          Four pairs unlock a comparison. They can’t establish cause or significance.
         </div>
         <button className={s.primary} onClick={plan}>
           <FlaskConical size={20} />

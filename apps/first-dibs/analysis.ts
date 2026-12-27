@@ -49,14 +49,18 @@ export function collect(workouts: Workout[]): Lift[] {
     const inSession = new Map<string, number>()
     for (const key of keys) inSession.set(key, (inSession.get(key) ?? 0) + 1)
     let clearOrder = true
+    let position = 0
     session.exercises.forEach((exercise, i) => {
       if (exercise.superset_id != null || exercise.index !== i) clearOrder = false
+      // Positions count working exercises. A placeholder or a dedicated
+      // warm-up block cannot make a lift a third-position performance.
+      if (exercise.sets.some((set) => set.type !== 'warmup')) position++
       const key = keys[i]
       const blocks = inSession.get(key)
       if (!exercise.exercise_template_id || !exercise.title.trim() || !blocks) return
       inSession.delete(key)
       const lift: Lift = lifts.get(key) ?? { key, title: exercise.title, visits: [], skipped: 0 }
-      const visit = blocks === 1 && clearOrder ? readVisit(session, exercise, i + 1) : undefined
+      const visit = blocks === 1 && clearOrder ? readVisit(session, exercise, position) : undefined
       if (visit) lift.visits.push(visit)
       else lift.skipped += 1
       lifts.set(key, lift)

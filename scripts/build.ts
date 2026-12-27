@@ -1,5 +1,5 @@
 import { build } from 'vite'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { catalog, type AppId } from '../packages/core/catalog'
 import react from '@vitejs/plugin-react'
 import { disclosures } from '../packages/core/disclosures'
@@ -31,11 +31,31 @@ for (const slug of targets) {
             return code.replaceAll('../../apps/*/', '../../apps/' + slug + '/')
         },
         transformIndexHtml(html) {
-          return html.replace('Training tools', product.name)
+          return html
+            .replace('Training tools', product.name)
+            .replace(
+              '</head>',
+              '<link rel="icon" type="image/png" sizes="512x512" href="/' + slug + '/icon.png" />\n</head>',
+            )
+        },
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'icon.png',
+            source: readFileSync('apps/' + slug + '/icon.png'),
+          })
         },
       },
     ],
-    build: { emptyOutDir: true, outDir: 'dist/' + slug, assetsInlineLimit: 0 },
+    // The production graph contains exactly one app and one fixture.
+    // Request them alongside the shell instead of a second round trip.
+    build: {
+      cssCodeSplit: false,
+      rollupOptions: { output: { inlineDynamicImports: true } },
+      emptyOutDir: true,
+      outDir: 'dist/' + slug,
+      assetsInlineLimit: 0,
+    },
   })
   console.info('Built', product.name, product.version)
 }

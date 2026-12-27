@@ -39,21 +39,31 @@ export function docket(logs: Workout[], now: Date) {
     const w = evidence[0]
     const defense =
       sets(w) > 0
-        ? `The defense submits ${sets(w)} recorded ${sets(w) === 1 ? 'set' : 'sets'} in “${w.title}”. That sounds suspiciously like training.`
+        ? `Exhibit B shows ${sets(w)} recorded ${sets(w) === 1 ? 'set' : 'sets'} in “${w.title}”.`
         : `Your honor, “${w.title}” made it into the logbook. The paperwork alone deserves credit.`
-    cases.push({ id, title, argument, quip, evidence, sentence, defense })
+    const argumentsFor: Record<string, string> = {
+      quick: 'The title was a working title. And my client was working.',
+      curl: 'My client was exercising the right to bear arms.',
+      title: 'Same title, separate workouts. The court calls that a series every time it watches television.',
+      century: 'Counsel tried to count them again. We are still here.',
+      carbon: 'The prosecution calls it copying. The training plan calls it following instructions.',
+      first: 'Your Honor, someone has to open the gym.',
+      cameo: 'For the record, showing up was the whole point.',
+    }
+    cases.push({ id, title, argument, quip, evidence, sentence, defense: argumentsFor[id] + ' ' + defense })
   }
-  const quick = recent.find(
-    (w) => /\b(quick|speedy|short|express|brief|fast)\b/i.test(w.title) && minutes(w) >= 60,
-  )
+  const speed = /\b(quick|speedy|short|express|brief|fast)\b/i
+  const quick = recent.find((w) => speed.test(w.title) && minutes(w) >= 60)
   if (quick)
     add(
       'quick',
       'False advertising',
-      `You called it “${quick.title}”. It lasted ${minutes(quick)} minutes.`,
-      'The word “quick” has requested legal counsel.',
+      `You called it “${quick.title}”. It lasted\u00a0${minutes(quick)} minutes.`,
+      'By the time you finished, the word “' +
+        quick.title.match(speed)![0].toLowerCase() +
+        '” had hired a lawyer.',
       [quick],
-      'Rename your next quick workout “An afternoon at the gym.”',
+      'You are sentenced to rename the sequel “I’ll be home when I’m home.”',
     )
   const curls = recent.find((w) =>
     w.exercises.some((e) => /bicep|hammer curl|preacher curl/i.test(e.title) && e.sets.length >= 4),
@@ -66,9 +76,9 @@ export function docket(logs: Workout[], now: Date) {
       'curl',
       'Curl conspiracy',
       `You logged ${e.sets.length} sets of ${e.title} in one workout.`,
-      'Your sleeves have filed a joint complaint.',
+      'Your elbows have filed a joint complaint.',
       [curls],
-      'Give your sleeves a written apology.',
+      'The court orders you to put the dumbbells down. Both of them. At the same time.',
     )
   }
   const repeat = recent.find((w) => w.title.trim() && recent.filter((x) => x.title === w.title).length >= 2)
@@ -78,7 +88,7 @@ export function docket(logs: Workout[], now: Date) {
       'title',
       'Identity theft',
       `The exhibits show ${matches.length} workouts with the very same title, “${repeat.title}”.`,
-      'Even movie sequels get a number.',
+      'The clerk has given up and saved this case as Final_Final_ActualFinal.',
       matches,
       'Give the sequel a dramatic subtitle.',
     )
@@ -89,9 +99,9 @@ export function docket(logs: Workout[], now: Date) {
       'century',
       'Reckless counting',
       `You logged ${reps(century)} reps in “${century.title}” alone.`,
-      'The court stenographer is asking for overtime.',
+      'The stenographer is on rep 47. Please wait.',
       [century],
-      'Write a thank-you note to the number ten.',
+      'You owe the stenographer a new space bar.',
     )
   const equal = recent
     .flatMap((w) => w.exercises.map((e) => ({ w, e })))
@@ -109,9 +119,9 @@ export function docket(logs: Workout[], now: Date) {
       'carbon',
       'Copy and press',
       `Every one of your ${e.sets.length} sets of ${e.title} had ${e.sets[0].reps} reps.`,
-      'The copy machine would like a spotter.',
+      'The prosecution rests. The prosecution rests. The prosecution rests.',
       [w],
-      'Teach the court how to be this consistent.',
+      'You will write “I will not repeat myself” one hundred times.',
     )
   }
   const opening = recent.find(
@@ -127,7 +137,7 @@ export function docket(logs: Workout[], now: Date) {
       'first',
       'Playing favorites',
       `In these ${matches.length} workouts, ${first.title} always got top billing.`,
-      'The supporting cast has unionized.',
+      'The other exercises would like to know how to get past the opening credits.',
       matches,
       'Give the rest of the cast a standing ovation.',
     )

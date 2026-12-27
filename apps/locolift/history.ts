@@ -38,35 +38,59 @@ export function tagVisits(tags: Tags, ids: string[], gym: number | null) {
   }
   return next
 }
-export function history(workouts: Workout[], tags: Tags, id: string) {
-  const rows = new Map<string, { date: string; id: string; kg: number; gym: number | null }>()
+interface Visit {
+  date: string
+  id: string
+  kg: number
+}
+type VisitIndex = Map<string, Map<string, Visit>>
+// Build once per loaded history. Keep gym assignments out of the index so
+// edits, undo and restored settings always use the current tags.
+export function visitIndex(workouts: Workout[]): VisitIndex {
+  const byMachine: VisitIndex = new Map()
   for (const { exercise, session, set } of attempts(workouts)) {
-    if (exercise.exercise_template_id !== id || set.weight_kg <= 0) continue
+    if (set.weight_kg <= 0) continue
+    const id = exercise.exercise_template_id
+    let rows = byMachine.get(id)
+    if (!rows) {
+      rows = new Map()
+      byMachine.set(id, rows)
+    }
+    // attempts() is chronologically ordered. Map replacement retains the
+    // visit's original position, even when several visits share a timestamp.
     const best = rows.get(session.id)
     if (!best || set.weight_kg > best.kg)
-      rows.set(session.id, {
-        date: session.start_time,
-        id: session.id,
-        kg: set.weight_kg,
-        gym: Object.hasOwn(tags, session.id) ? tags[session.id] : null,
-      })
+      rows.set(session.id, { date: session.start_time, id: session.id, kg: set.weight_kg })
   }
-  return [...rows.values()]
+  return byMachine
+}
+export function history(source: Workout[] | VisitIndex, tags: Tags, id: string) {
+  const data = Array.isArray(source) ? visitIndex(source) : source
+  const rows = data.get(id)
+  return rows
+    ? Array.from(rows.values(), (row) => ({
+        ...row,
+        gym: Object.hasOwn(tags, row.id) ? tags[row.id] : null,
+      }))
+    : []
 }
 export function getMachine(profile: Profile, id: string) {
   return Object.hasOwn(profile.machines, id) ? profile.machines[id] : machine()
 }
-export function adapted(profile: Profile, gym: number, ids: string[], workouts: Workout[], tags: Tags) {
+export function adapted(
+  profile: Profile,
+  gym: number,
+  ids: string[],
+  source: Workout[] | VisitIndex,
+  tags: Tags,
+) {
+  const data = Array.isArray(source) ? visitIndex(source) : source
   return ids.map((id) => {
     const selected = getMachine(profile, id)
     const target = selected.available ? id : selected.alternative
     const setup = getMachine(profile, target)
     const usable = target && setup.available
-    const last = usable
-      ? history(workouts, tags, target)
-          .filter((t) => t.gym === gym)
-          .at(-1)
-      : undefined
+    const last = usable ? history(data, tags, target).findLast((t) => t.gym === gym) : undefined
     return { id, target: usable ? target : null, setup: usable ? setup : undefined, last }
   })
 }

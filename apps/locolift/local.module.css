@@ -503,3 +503,192 @@
     text-align: left;
   }
 }
+.page main > .heading {
+  margin: 18px 0 14px;
+}
+.page main button,
+.modal button,
+.page .plot summary,
+.page .routine select {
+  min-height: 44px;
+}
+.stationLog {
+  margin-top: 24px;
+  --sky: #8d3516;
+  --panel: #fff4e9;
+  overflow-wrap: anywhere;
+}
+.stationLog[data-gym='1'] {
+  --sky: #574090;
+  --panel: #f2edff;
+}
+.stationLog h2 {
+  font-size: 24px;
+}
+.stationLog h2 span {
+  font-weight: 550;
+  color: var(--sky);
+}
+.stationLog > div:first-child {
+  animation: switch 0.19s ease-out;
+}
+@keyframes switch {
+  from {
+    transform: translateY(5px);
+    opacity: 0.7;
+  }
+}
+.preset {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  margin-top: 12px;
+  background: var(--panel);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.preset > div {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 20px 24px;
+  gap: 6px;
+}
+.preset > div + div {
+  border-left: 1px solid color-mix(in srgb, var(--sky) 25%, transparent);
+}
+.preset span {
+  font-size: 15px;
+  color: var(--sky);
+  font-weight: 700;
+}
+.preset b,
+.preset strong {
+  font-size: clamp(22px, 3.2vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  min-height: 1.2em;
+}
+.preset small {
+  font-size: 15px;
+}
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+}
+.page .shortcuts button {
+  padding: 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.routine {
+  border-top: 1px solid #cecdc7;
+  margin-top: 10px;
+  padding-top: 18px;
+}
+.station h2 {
+  scroll-margin-top: 50px;
+}
+.page .tabs button {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .page header {
+    padding-block: 10px;
+  }
+  .page main > .heading {
+    margin: 10px 0;
+  }
+  .page main h1 {
+    font-size: 24px;
+  }
+  .page main .gyms button {
+    min-height: 114px;
+    height: auto;
+    padding: 10px 10px 52px;
+  }
+  .gyms button strong {
+    margin-top: 6px;
+  }
+  .gyms svg[viewBox^='0 0 200'] {
+    height: 44%;
+  }
+  .stationLog {
+    margin-top: 20px;
+  }
+  .stationLog h2 {
+    font-size: 21px;
+  }
+  .preset {
+    margin-top: 8px;
+  }
+  .preset > div {
+    padding: 12px;
+    gap: 4px;
+  }
+  .preset span,
+  .preset small {
+    font-size: 13px;
+  }
+  .preset b {
+    font-size: 27px;
+  }
+  .preset strong {
+    font-size: 20px;
+  }
+  .preset b,
+  .preset strong {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+  }
+  .shortcuts {
+    justify-content: space-between;
+    gap: 0 6px;
+  }
+  .page .shortcuts button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .routine {
+    padding-top: 12px;
+    margin-top: 2px;
+  }
+}
+@media (max-width: 365px) {
+  .page main h1 {
+    font-size: 20px;
+  }
+  .page header strong {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .page header strong svg {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  .preset > div {
+    padding: 10px;
+  }
+  .preset b {
+    font-size: 23px;
+  }
+  .preset strong {
+    font-size: 18px;
+  }
+  .page .shortcuts button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .tabs:not(:has(button:nth-child(4))) {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tabs:not(:has(button:nth-child(4))) button {
+    padding-inline: 9px !important;
+  }
+}

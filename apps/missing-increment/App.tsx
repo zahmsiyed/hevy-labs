@@ -44,6 +44,8 @@ interface Setup {
   group: number
   current: string
   next: string
+  currentUnit: Unit
+  nextUnit: Unit
   side: boolean | null
 }
 export default function App({ workouts, controls, mode }: AppProps) {
@@ -51,27 +53,40 @@ export default function App({ workouts, controls, mode }: AppProps) {
   const [unit, setUnit] = useState<Unit>('kg')
   function initial(n: number): Setup {
     const row = groups[n].at(-1)!
-    const current = formatLoad(row.set.weight_kg, unit)
+    const current = String(row.set.weight_kg)
     return {
       group: n,
+      currentUnit: 'kg',
+      nextUnit: 'kg',
       current,
-      next: mode === 'sample' ? String(+inUnit(row.set.weight_kg + 2.5, unit).toFixed(2)) : '',
+      next: mode === 'sample' ? String(row.set.weight_kg + 2.5) : '',
       side: mode === 'sample' ? /dumbbell/i.test(row.exercise.title) : null,
     }
   }
-  const [panels, update] = useState<Setup[]>(() => groups.slice(0, 2).map((_, i) => initial(i)))
+  const [inputs, update] = useState<Setup[]>(() => groups.slice(0, 2).map((_, i) => initial(i)))
   const [index, select] = useState(0)
   const [target, plan] = useState('')
   const [saved, save] = useState('')
   const [intermediate, smaller] = useState('')
   const [all, expand] = useState(false)
+  // Store the typed quantity with its original unit. Never convert back from a rounded label.
+  const panels = inputs.map((p) => ({
+    ...p,
+    current: p.current
+      ? p.currentUnit === unit
+        ? p.current
+        : formatLoad(toKg(+p.current, p.currentUnit), unit)
+      : '',
+    next: p.next ? (p.nextUnit === unit ? p.next : formatLoad(toKg(+p.next, p.nextUnit), unit)) : '',
+  }))
   const previous = panels[index]
   const history = previous ? groups[previous.group] : []
   const current = Number(previous?.current)
   const next = Number(previous?.next)
-  const now = evidence(history, current, unit),
-    later = evidence(history, next, unit)
-  const result = previous?.side == null ? null : jump(current, next)
+  const source = inputs[index]
+  const now = source ? evidence(history, +source.current, source.currentUnit) : [],
+    later = source ? evidence(history, +source.next, source.nextUnit) : []
+
   const name = (n: number) => groups[n][0].exercise.title
   function reset() {
     plan('')
@@ -80,21 +95,27 @@ export default function App({ workouts, controls, mode }: AppProps) {
     expand(false)
   }
   function patch(i: number, delta: Partial<Setup>) {
-    update(panels.map((p, j) => (i === j ? { ...p, ...delta } : p)))
+    update(inputs.map((p, j) => (i === j ? { ...p, ...delta } : p)))
     select(i)
     reset()
   }
   function switchUnit(u: Unit) {
     if (u === unit) return
-    const convert = (raw: string) => (raw ? formatLoad(toKg(+raw, unit), u) : '')
-    update(panels.map((p) => ({ ...p, current: convert(p.current), next: convert(p.next) })))
     setUnit(u)
     reset()
   }
   const validReps = Number.isSafeInteger(+target) && +target > 0
   const validIntermediate = intermediate === '' || (+intermediate > current && +intermediate < next)
   const chosen = intermediate ? +intermediate : current
-  const totals = panels.map((p) => (p.side === null ? null : jump(+p.current, +p.next)))
+  const totals = inputs.map((p) =>
+    p.side === null
+      ? null
+      : jump(inUnit(toKg(+p.current, p.currentUnit), unit), inUnit(toKg(+p.next, p.nextUnit), unit)),
+  )
+  const result = totals[index]
+  const peak = Math.max(...totals.map((r) => r?.percent ?? 0), 1)
+  const scale = Math.ceil(peak / 10) * 10
+  const maxReps = Math.max(1, ...now.concat(later).map((t) => t.set.reps))
   const factor = totals[0] && totals[1] ? totals[0].percent / totals[1].percent : 0
   const suggested = previous?.side != null && now.length ? now[0].set.reps + 1 : undefined
   return (
@@ -111,7 +132,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
       <main>
         <div className={s.top}>
           <h1>
-            Size up your next jump<span>.</span>
+            How big is one step<span>?</span>
           </h1>
           <div className={s.units}>
             {(['kg', 'lb'] as const).map((u) => (
@@ -128,8 +149,87 @@ export default function App({ workouts, controls, mode }: AppProps) {
           </p>
         ) : (
           <>
-            <p className={s.intro}>
-              Confirm how each load was logged, then enter the next weight on your rack.
+            <div className={s.rulers}>
+              {panels.map((p, i) => {
+                const data = totals[i]
+                return (
+                  <button
+                    key={i}
+                    className={s.interval}
+                    aria-pressed={i === index}
+                    onClick={() => {
+                      select(i)
+                      if (index !== i) reset()
+                      document.getElementById(data ? 'attempts' : 'loads')?.focus()
+                    }}
+                  >
+                    <span>
+                      {name(p.group)}
+                      <small>
+                        {p.current || '—'} → {p.next || '—'} {unit}
+                        {p.side === null ? '' : p.side ? ' per hand' : ' total'}
+                      </small>
+                    </span>
+                    <b>{data ? '+' + data.percent.toFixed(1) + '%' : 'Set loads'}</b>
+                    <span className={s.track}>
+                      <i style={{ width: ((data?.percent ?? 0) / scale) * 100 + '%' }} />
+                    </span>
+                  </button>
+                )
+              })}
+              <div className={s.ticks}>
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <span key={n}>{(scale * n) / 4}%</span>
+                ))}
+              </div>
+            </div>
+            {factor > 0 && Number.isFinite(factor) && (
+              <p className={s.fact}>
+                {Math.abs(factor - 1) < 0.001 ? (
+                  'Both exercises have the same relative jump.'
+                ) : (
+                  <>
+                    The jump for <b>{name(panels[factor > 1 ? 0 : 1].group)}</b> is{' '}
+                    <b>{Math.max(factor, 1 / factor).toFixed(1)}×</b> as large relative to its starting
+                    weight.
+                  </>
+                )}{' '}
+                The gap alone can’t explain a plateau.
+              </p>
+            )}
+
+            {result && (
+              <div className={s.quick}>
+                <span>
+                  <b>{name(previous.group)}</b> ·{' '}
+                  {now.length
+                    ? 'Latest best at ' + current + ' ' + unit + ' was ' + now[0].set.reps + ' reps.'
+                    : 'No matching set at this weight.'}{' '}
+                  {later.length
+                    ? 'At ' +
+                      next +
+                      ' ' +
+                      unit +
+                      ', you logged ' +
+                      later[0].set.reps +
+                      ' reps on ' +
+                      shortDate(later[0].session.start_time) +
+                      '.'
+                    : 'No next-load record. A missing entry tells us nothing about failure.'}
+                </span>
+                <button
+                  onClick={() => {
+                    if (suggested && !target) plan(String(suggested))
+                    document.getElementById('attempts')?.focus()
+                  }}
+                >
+                  Review attempts &amp; {suggested ? 'try ' + suggested + ' reps' : 'set a target'}{' '}
+                  <ArrowRight size={19} />
+                </button>
+              </div>
+            )}
+            <p id="loads" tabIndex={-1} className={s.intro}>
+              Adjust the weights and confirm how each lift was logged.
             </p>
             <div className={s.grid}>
               {panels.map(({ group, current, next, side }, i) => {
@@ -154,10 +254,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                       </select>
                       <ChevronDown />
                     </label>
-                    <div className={s.metric}>
-                      <b>{r ? '+' + r.percent.toFixed(1) + '%' : '—'}</b>
-                      <Bells wide={!side} />
-                    </div>
+                    <Bells wide={!side} />
                     <div className={s.inputs}>
                       <label>
                         Current ({unit})
@@ -167,7 +264,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                           step="any"
                           value={current}
                           aria-label={'Current load ' + (i + 1)}
-                          onChange={(e) => patch(i, { current: e.target.value })}
+                          onChange={(e) => patch(i, { current: e.target.value, currentUnit: unit })}
                         />
                       </label>
                       <ArrowRight />
@@ -180,7 +277,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                           value={next}
                           placeholder="Enter load"
                           aria-label={'Next load ' + (i + 1)}
-                          onChange={(e) => patch(i, { next: e.target.value })}
+                          onChange={(e) => patch(i, { next: e.target.value, nextUnit: unit })}
                         />
                       </label>
                       <label>
@@ -202,10 +299,10 @@ export default function App({ workouts, controls, mode }: AppProps) {
                       {r ? (
                         <>
                           <strong>
-                            Gap · {+r.difference.toPrecision(10)} {unit}
+                            Gap · {+r.difference.toFixed(4)} {unit}
                             {side ? ' per hand' : ' total'}
                           </strong>
-                          <div>{`(${next} − ${current}) ÷ ${current} × 100 = ${r.percent.toFixed(1)}%`}</div>
+                          <div>{`(${next} − ${current}) ÷ ${current} × 100 ≈ ${r.percent.toFixed(1)}%`}</div>
                         </>
                       ) : side === null ? (
                         'Choose how you logged this weight.'
@@ -219,6 +316,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                       onClick={() => {
                         select(i)
                         reset()
+                        document.getElementById('attempts')?.focus()
                       }}
                     >
                       {index === i ? (
@@ -235,21 +333,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                 )
               })}
             </div>
-            {factor > 0 && Number.isFinite(factor) && (
-              <p className={s.fact}>
-                {Math.abs(factor - 1) < 0.001 ? (
-                  'Both exercises have the same relative jump.'
-                ) : (
-                  <>
-                    The jump for <b>{name(panels[factor > 1 ? 0 : 1].group)}</b> is{' '}
-                    <b>{Math.max(factor, 1 / factor).toFixed(1)}×</b> as large relative to its starting
-                    weight.
-                  </>
-                )}{' '}
-                The gap alone can’t explain a plateau.
-              </p>
-            )}
-            <div className={s.bottom}>
+            <div className={s.bottom} id="attempts" tabIndex={-1}>
               <section>
                 <h2>What you’ve tried</h2>
                 <p>{name(previous.group)} · Best set per session</p>
@@ -265,7 +349,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                         </span>
                       </div>
                       {rows.length === 0 ? (
-                        <p>No attempts found at this load.</p>
+                        <p>No matching set logged. This does not count as a miss.</p>
                       ) : (
                         <ol>
                           {rows.slice(0, all ? undefined : 3).map((a) => (
@@ -273,15 +357,7 @@ export default function App({ workouts, controls, mode }: AppProps) {
                               <time>{shortDate(a.session.start_time)}</time>
                               <span
                                 style={{
-                                  width:
-                                    Math.max(
-                                      1,
-                                      Math.min(
-                                        100,
-                                        (100 * a.set.reps) /
-                                          Math.max(...now.concat(later).map((t) => t.set.reps)),
-                                      ),
-                                    ) + '%',
+                                  width: Math.max(1, Math.min(100, (100 * a.set.reps) / maxReps)) + '%',
                                 }}
                               />
                               <b>{a.set.reps} reps</b>

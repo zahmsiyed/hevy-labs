@@ -5,6 +5,16 @@ import { applyEdits, type CopyRequest } from '../../packages/routines/copy'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
+async function approveBoth(page: Page, name: string) {
+  const approvals = page.getByRole('checkbox', { name: /Approve copy of/ })
+  await expect(approvals).toHaveCount(2)
+  await expect(button(page, name)).toBeDisabled()
+  await approvals.first().check()
+  await expect(button(page, name)).toBeDisabled()
+  await approvals.last().check()
+  await expect(button(page, name)).toBeEnabled()
+}
+
 for (const width of [390, 1280])
   test('Red Pen selects variants and verifies local copies at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 })
@@ -32,8 +42,10 @@ for (const width of [390, 1280])
     await expect(button(page, 'Review 1 copy')).toBeEnabled()
     await first.check()
     await button(page, 'Review 2 copies').click()
+    await approveBoth(page, 'Confirm rehearsal')
     await button(page, 'Back to edits').click()
     await button(page, 'Review 2 copies').click()
+    await approveBoth(page, 'Confirm rehearsal')
     await button(page, 'Confirm rehearsal').click()
     await expect(page.getByText('Sample copy verified in memory')).toHaveCount(2)
     await expect(page.getByText('Originals preserved', { exact: false })).toBeVisible()
@@ -86,6 +98,7 @@ test('Red Pen pauses uncertain writes until unique readback and separate confirm
   await button(page, 'Deload').click()
   await button(page, 'Review edits').click()
   await button(page, 'Review 2 copies').click()
+  await approveBoth(page, 'Confirm and create')
   await button(page, 'Confirm and create').evaluate((e: HTMLButtonElement) => {
     e.click()
     e.click()
@@ -141,8 +154,9 @@ for (const status of [409, 202]) {
         return route.fulfill({ status: 409, json: { error: 'Missing receipt' } })
       })
       await page.goto('/red-pen/')
-      for (const name of ['Deload', 'Review edits', 'Review 2 copies', 'Confirm and create'])
-        await button(page, name).click()
+      for (const name of ['Deload', 'Review edits', 'Review 2 copies']) await button(page, name).click()
+      await approveBoth(page, 'Confirm and create')
+      await button(page, 'Confirm and create').click()
       if (status === 409) {
         await expect(page.getByText(/Copy blocked before creation/)).toBeVisible()
       } else {

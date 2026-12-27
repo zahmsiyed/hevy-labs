@@ -1,5 +1,5 @@
 import { useDialog } from '../../packages/ui/useDialog'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -15,6 +15,7 @@ import { type AppProps, type Unit, formatLoad } from '../../packages/core/types'
 import { shortDate } from '../../packages/training/history'
 import {
   adapted,
+  visitIndex,
   getMachine,
   history,
   sampleGyms,
@@ -107,10 +108,11 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
   const active = ids[focus]
   const profile = profiles[gym]
   const setup = getMachine(profile, active)
-  const records = history(workouts, tags, active)
+  const visits = useMemo(() => visitIndex(workouts), [workouts])
+  const records = history(visits, tags, active)
   const current = records.filter((r) => r.gym === gym)
   const unknown = workouts.filter((w) => !Object.hasOwn(tags, w.id))
-  const plan = adapted(profile, gym, list, workouts, tags)
+  const plan = adapted(profile, gym, list, visits, tags)
   const latest = current.at(-1)
   const kg = (v: number) => formatLoad(v, unit) + ' ' + unit
   const vals = records.map((v) => v.kg)
@@ -152,6 +154,7 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
   }
   function setGym(n: number) {
     switchGym(n)
+    separate(true)
     to(n)
   }
   function exportPlan() {
@@ -184,7 +187,7 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
       </header>
       <main>
         <div className={s.heading}>
-          <h1>Where are you lifting?</h1>
+          <h1>Choose your gym</h1>
           <button
             onClick={() => {
               rename(profiles.map((p) => p.name))
@@ -206,6 +209,52 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
             </button>
           ))}
         </div>
+        {active && (
+          <section className={s.stationLog} aria-label="Current machine" data-gym={gym % 2}>
+            <div aria-live="polite" aria-atomic="true" key={gym + ':' + active}>
+              <h2>
+                {lifts.get(active)} <span>· {profile.name}</span>
+              </h2>
+              {setup.available ? (
+                <div className={s.preset}>
+                  <div>
+                    <span>Last load</span>
+                    <b>{latest ? kg(latest.kg) : '—'}</b>
+                    <small>{latest ? shortDate(latest.date) : 'No visit assigned'}</small>
+                  </div>
+                  <div>
+                    <span>My setup</span>
+                    <strong>{setup.setup || 'Add settings'}</strong>
+                    <small>{setup.label || 'Machine unnamed'}</small>
+                  </div>
+                </div>
+              ) : (
+                <p>
+                  Unavailable here.{' '}
+                  {setup.alternative && getMachine(profile, setup.alternative).available
+                    ? 'Preview ' + lifts.get(setup.alternative) + ' instead.'
+                    : 'Choose an alternative in the station settings.'}
+                </p>
+              )}
+            </div>
+            <div className={s.shortcuts}>
+              <button onClick={() => document.getElementById('edit-station')?.focus()}>
+                <Pencil size={15} aria-hidden /> Station settings
+              </button>
+              <button onClick={() => open('assign')}>Assign visits ({unknown.length} unassigned)</button>
+              {undo && (
+                <button
+                  onClick={() => {
+                    assign(undo)
+                    record(undefined)
+                  }}
+                >
+                  Undo
+                </button>
+              )}
+            </div>
+          </section>
+        )}
         <div className={s.routine}>
           {routines.length ? (
             <label>
@@ -250,7 +299,9 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
             <div className={s.workspace}>
               <div className={s.station}>
                 <span className={s.kicker}>Station at {profile.name}</span>
-                <h2>{lifts.get(active)}</h2>
+                <h2 id="edit-station" tabIndex={-1}>
+                  {lifts.get(active)}
+                </h2>
                 <label className={s.toggle}>
                   <input
                     type="checkbox"
@@ -279,12 +330,6 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
                         onChange={(e) => save({ setup: e.target.value })}
                       />
                     </label>
-                    <p>
-                      {latest
-                        ? 'Last session · ' + shortDate(latest.date)
-                        : 'Assign a session to see the last load.'}
-                    </p>
-                    {latest && <b className={s.load}>{kg(latest.kg)}</b>}
                   </>
                 ) : (
                   <>
@@ -355,7 +400,8 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
                               <polyline
                                 fill="none"
                                 stroke={color}
-                                strokeWidth="3"
+                                strokeWidth={n === gym ? 4 : 3}
+                                strokeDasharray={n >= 0 && n % 2 === 1 ? '7 4' : undefined}
                                 strokeLinejoin="round"
                                 points={points.map((r) => x(r.i) + ',' + y(r.kg)).join(' ')}
                               />
@@ -368,7 +414,7 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
                                 r={n === gym ? 6 : 4}
                                 stroke={color}
                                 strokeWidth={3}
-                                fill="#fff"
+                                fill={n === gym ? color : '#fff'}
                               >
                                 <title>
                                   {shortDate(r.date)} · {kg(r.kg)}
@@ -393,6 +439,7 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
                             <span key={n}>
                               <i style={{ background: palette[n % palette.length] }} />
                               {p.name}
+                              {n % 2 ? ' · dashed' : ' · solid'}
                             </span>
                           ))
                         : 'All machines · labels are not directly comparable'}
@@ -407,19 +454,6 @@ export default function App({ mode, workouts, routines, controls }: AppProps) {
                 ) : (
                   <p>No weighted working sets on record for this lift.</p>
                 )}
-                <div className={s.assign}>
-                  <button onClick={() => open('assign')}>Assign visits ({unknown.length} unassigned)</button>
-                  {undo && (
-                    <button
-                      onClick={() => {
-                        assign(undo)
-                        record(undefined)
-                      }}
-                    >
-                      Undo
-                    </button>
-                  )}
-                </div>
                 <details>
                   <summary>Session details</summary>
                   {records.map((r) => (

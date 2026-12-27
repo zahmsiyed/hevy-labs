@@ -44,3 +44,21 @@ test('requires distinct gyms and explicit confirmation to restore a private file
   await click('Replace settings')
   await expect(page.getByRole('button', { name: /Uptown/ })).toBeVisible()
 })
+test('a gym change swaps the setup and assigned load together, including with a mixed chart', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/locolift/')
+  const station = page.getByRole('region', { name: 'Current machine' })
+  await expect(station).toContainText('70 kg')
+  await expect(station).toContainText('Seat 4')
+  const spot = await station.boundingBox()
+  await page.getByRole('button', { name: 'Combined' }).click()
+  await page.getByRole('button', { name: /Summit Gym/ }).click()
+  await expect(station).toContainText('55 kg')
+  await expect(station).toContainText('Seat 6')
+  await expect(page.getByRole('button', { name: 'By gym' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(station).not.toContainText('70 kg')
+  await page.evaluate(() => scrollTo(0, 0))
+  expect((await station.boundingBox())?.y).toBeCloseTo(spot!.y, 0)
+})

@@ -9,7 +9,7 @@ export function useDialog() {
     dialog.showModal()
     return () => {
       dialog.close()
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+      if ((trigger instanceof HTMLElement || trigger instanceof SVGElement) && trigger.isConnected) trigger.focus({ preventScroll: true })
     }
   }, [])
   return ref

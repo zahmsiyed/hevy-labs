@@ -93,7 +93,12 @@ function History({ item, unit }: { item: Extract<Finding, { kind: 'load' }>; uni
             '. Even that sits outside the recent range.'}{' '}
         A planned change can be intentional.
       </p>
-      <details>
+      <details
+        onToggle={({ currentTarget }) => {
+          if (currentTarget.open && currentTarget.offsetHeight < window.innerHeight)
+            currentTarget.scrollIntoView({ block: 'nearest' })
+        }}
+      >
         <summary>Inspect {recent.length} source sets</summary>
         <ul className={s.sources}>
           {recent.map((a) => (
@@ -231,19 +236,27 @@ export default function App({ routines, workouts, controls }: AppProps) {
   const pending = all.filter((f) => !dismissed.includes(f.key))
   const done = !!report?.working && !pending.length
   const dismissedView = filter === 'Dismissed'
-  const visible = dismissedView ? all.filter((f) => dismissed.includes(f.key)) : pending
+  const visible = dismissedView ? all.filter((f) => dismissed.includes(f.key)) : all
   function begin() {
     setScanned(id)
     setDismissed([])
     setOpen('')
     setFilter('Review')
   }
+  function returnToLine(key: string) {
+    requestAnimationFrame(() => {
+      const target = document.getElementById('line-' + key) ?? document.getElementById('summary')
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'nearest' })
+    })
+  }
   function dismiss(key: string) {
     setOpen('')
-    if (dismissedView) {
+    if (dismissed.includes(key)) {
       setDismissed(dismissed.filter((value) => value !== key))
       if (dismissed.length === 1) setFilter('Review')
     } else setDismissed([...dismissed, key])
+    returnToLine(key)
   }
   return (
     <div className={s.app}>
@@ -303,7 +316,7 @@ export default function App({ routines, workouts, controls }: AppProps) {
                 <div className={s.eyebrow}>
                   Scan report <span>/</span> {routine.title || 'Untitled routine'}
                 </div>
-                <h1 aria-live="polite">
+                <h1 id="summary" tabIndex={-1} aria-live="polite">
                   {!report.working
                     ? 'No regular sets'
                     : done
@@ -374,10 +387,30 @@ export default function App({ routines, workouts, controls }: AppProps) {
                   const { key, exercise, kind } = item
                   const active = open === key
                   const { Icon, title } = labels[kind]
+                  if (!dismissedView && dismissed.includes(key))
+                    return (
+                      <section className={s.row} key={key}>
+                        <div className={s.accepted}>
+                          <CheckCheck aria-hidden size={21} />
+                          <span>
+                            <b>{exercise.title}</b>
+                            <small>{title} · Marked intentional</small>
+                          </span>
+                          <button
+                            id={'line-' + key}
+                            onClick={() => dismiss(key)}
+                            aria-label={'Restore ' + title + ' for ' + exercise.title}
+                          >
+                            <Undo2 size={16} aria-hidden /> Undo
+                          </button>
+                        </div>
+                      </section>
+                    )
                   return (
                     <section className={s.row} key={key}>
                       <button
                         className={s.disclosure}
+                        id={'line-' + key}
                         aria-expanded={active}
                         aria-controls={'finding-' + key}
                         onClick={() => setOpen(active ? '' : key)}
@@ -388,25 +421,27 @@ export default function App({ routines, workouts, controls }: AppProps) {
                         <span className={s.explanation}>
                           <strong>{exercise.title}</strong>
                           <span>
+                            Exercise {exercise.index + 1}
                             {item.kind === 'duplicate'
-                              ? 'Exercise ' +
-                                (exercise.index + 1) +
-                                ' repeats exercise ' +
-                                (item.previous.index + 1)
-                              : 'Exercise ' +
-                                (exercise.index + 1) +
-                                ' · Set ' +
+                              ? ' repeats exercise ' + (item.previous.index + 1)
+                              : ' · Set ' +
                                 (item.set.index + 1) +
-                                ' · ' +
-                                (item.kind === 'load'
-                                  ? units(item.kg, unit) +
-                                    ' planned vs ' +
-                                    formatLoad(item.low, unit) +
-                                    '–' +
-                                    units(item.high, unit) +
-                                    ' recently'
-                                  : 'Check the ' + item.unit)}
+                                (item.kind === 'missing' ? ' · Check the ' + item.unit : '')}
                           </span>
+                          {item.kind === 'load' && (
+                            <span className={s.contrast}>
+                              <span>
+                                <b>{units(item.kg, unit)}</b> planned
+                              </span>
+                              {' vs '}
+                              <span>
+                                <b>
+                                  {formatLoad(item.low, unit)}–{units(item.high, unit)}
+                                </b>{' '}
+                                recently
+                              </span>
+                            </span>
+                          )}
                         </span>
                         <span className={s.kind} data-kind={kind}>
                           {title}
@@ -414,7 +449,7 @@ export default function App({ routines, workouts, controls }: AppProps) {
                         <ChevronDown className={s.arrow} size={20} />
                       </button>
                       <div hidden={!active} className={s.body} id={'finding-' + key}>
-                        <Detail item={item} unit={unit} />
+                        {active && <Detail item={item} unit={unit} />}
                         <div className={s.action}>
                           <button className={s.primary} onClick={() => dismiss(key)}>
                             {dismissedView ? (
@@ -427,7 +462,13 @@ export default function App({ routines, workouts, controls }: AppProps) {
                               </>
                             )}
                           </button>
-                          <button className={s.collapse} onClick={() => setOpen('')}>
+                          <button
+                            className={s.collapse}
+                            onClick={() => {
+                              setOpen('')
+                              returnToLine(key)
+                            }}
+                          >
                             Close
                           </button>
                         </div>
@@ -436,6 +477,15 @@ export default function App({ routines, workouts, controls }: AppProps) {
                   )
                 })}
               </div>
+            )}
+            {done && all.length > 0 && filter === 'Review' && (
+              <section className={s.finished}>
+                <h2>
+                  <CheckCheck size={24} aria-hidden /> All findings reviewed
+                </h2>
+                <p>Your routine is unchanged. Undo a decision above or review what the scan could check.</p>
+                <Coverage report={report} />
+              </section>
             )}
           </article>
         )}

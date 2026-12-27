@@ -766,3 +766,147 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.canvas {
+  position: relative;
+}
+.canvas > svg > :not(.point, rect) {
+  pointer-events: none;
+}
+.chart,
+.insight {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.flags {
+  display: flex;
+  gap: 6px;
+}
+.app .wrap .flags button {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  flex: 1;
+  min-width: 0;
+  background: #192966;
+  color: white;
+  text-align: left;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.app .wrap .flags button + button {
+  background: #e6ecfc;
+  color: #182451;
+}
+.app .wrap .flags button:hover {
+  box-shadow: inset 0 0 0 2px #4b62df;
+}
+.flags span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.flags strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.flags strong svg {
+  margin: 0;
+  width: auto;
+}
+.app .wrap .periods {
+  margin: 4px 0 12px;
+  min-height: 44px;
+}
+.app .wrap :is(.toggle, .chartHeader, .bars, .table, .result) button,
+.app .dialog button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.app .wrap .chartHeader h2 button {
+  margin: 0;
+}
+.app .help {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.app .wrap .table button {
+  font-variant-numeric: tabular-nums;
+}
+.toolbar {
+  margin: 20px 0;
+}
+@media (max-width: 580px) {
+  .app {
+    background: white;
+  }
+  .toolbar {
+    margin: 16px 0 10px;
+  }
+  .layout {
+    gap: 8px;
+  }
+  .chart {
+    border: 0;
+    border-top: 1px solid var(--border);
+    padding: 8px 0 6px;
+    border-radius: 0;
+  }
+  .app .wrap .periods {
+    margin: 0 0 6px;
+  }
+  .app .wrap .chartHeader h2 {
+    gap: 0;
+  }
+  .app .wrap .flags button {
+    padding: 10px;
+  }
+  .flags strong {
+    font-size: clamp(17px, 5.3vw, 21px);
+  }
+  .flags span {
+    font-size: 12px;
+  }
+  .detail {
+    padding: 14px;
+  }
+  .app .wrap .bars button {
+    min-height: 44px;
+  }
+  .app .help {
+    font-size: 13px;
+  }
+  .stat b {
+    font-size: 41px;
+  }
+  .app .wrap .matches button {
+    min-height: 46px;
+  }
+}
+@media (max-width: 360px) {
+  .app .wrap .flags button {
+    padding: 8px;
+  }
+  .flags strong {
+    gap: 4px;
+  }
+  .app .wrap .periods {
+    gap: 6px;
+  }
+  .app h2 {
+    font-size: 16px;
+  }
+  .app h1 {
+    font-size: 20px;
+  }
+}
+@media(max-width:360px){
+  .app header .wrap {gap:4px}
+  .brand{font-size:17px;gap:5px}
+  .logo{width:23px;height:23px}
+}

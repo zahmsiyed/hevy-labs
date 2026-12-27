@@ -16,18 +16,18 @@ const palette: Record<Unit, Record<number, string>> = {
 
 export const tint = (mass: number, unit: Unit) => palette[unit][mass] ?? '#aeb3b9'
 
-export function Bar({ stack, unit }: { stack: number[]; unit: Unit }) {
-  const width = Math.min(33, 166 / Math.max(1, stack.length))
+export function Bar({ stack, unit, kept }: { stack: number[]; unit: Unit; kept: number }) {
+  const width = Math.min(49, 220 / Math.max(1, stack.length))
   const peak = unit === 'kg' ? 25 : 45
   return (
     <svg
       className={s.barGraphic}
-      viewBox="0 0 640 192"
+      viewBox="0 0 352 208"
       role="img"
       aria-label={
         stack.length
-          ? 'Both sides loaded with ' + stack.join(', ') + ' ' + unit + ' from the inside out'
-          : 'Empty bar'
+          ? 'Target per side, ' + stack.join(', ') + ' ' + unit + ' from the inside out'
+          : 'Target is the bare bar'
       }
     >
       <defs>
@@ -48,38 +48,84 @@ export function Bar({ stack, unit }: { stack: number[]; unit: Unit }) {
           <path d="M0 0L5 5M5 0L0 5" stroke="#121920" strokeWidth=".6" />
         </pattern>
       </defs>
-      <rect x="40" y="90" width="560" height="13" fill="url(#steel)" />
-      <rect x="236" y="90" width="168" height="13" fill="url(#knurl)" opacity=".56" />
-      <rect x="291" y="90" width="58" height="13" fill="url(#steel)" />
-      {[0, 1].map((side) => (
-        <g key={side} transform={side ? 'translate(640 0) scale(-1 1)' : ''}>
-          <rect x="3" y="85" width="187" height="23" rx="3" fill="url(#steel)" />
-          <rect x="192" y="78" width="13" height="37" rx="3" fill="url(#steel)" />
-          <path d="M10 85V108M184 85V108M255 90V103" stroke="#111" strokeWidth="2" opacity=".6" />
-          {stack.map((v, i) => {
-            const h = 65 + Math.sqrt(v / peak) * 115
-            return (
-              <g key={i} transform={'translate(' + (190 - width * (i + 1)) + ' ' + (96 - h / 2) + ')'}>
-                <rect width={width - 2} height={h} rx={Math.min(6, width / 4)} fill={tint(v, unit)} />
-                <rect width={width - 2} height={h} rx={Math.min(6, width / 4)} fill="url(#rubber)" />
-                <path
-                  d={'M3 ' + (h - 7) + 'V7Q3 3 7 3H' + (width - 8)}
-                  stroke="white"
-                  opacity=".33"
-                  fill="none"
-                  strokeWidth="1.7"
-                />
-                <path
-                  d={'M' + (width - 6) + ' 5V' + (h - 6)}
-                  stroke="#151b22"
-                  strokeWidth="2"
-                  opacity=".21"
-                />
-              </g>
-            )
-          })}
-        </g>
+
+      <path fill="url(#steel)" d="M0 94H73V114H0Z" />
+      <path fill="url(#knurl)" d="M0 94H43V114H0Z" />
+      <rect x="52" y="78" width="19" height="52" rx="5" fill="url(#steel)" />
+      <rect x="70" y="87" width="268" height="34" rx="4" fill="url(#steel)" />
+      {Array.from({ length: 54 }, (_, i) => (
+        <path key={i} d={'M' + (77 + i * 4.6) + ' 88v32'} stroke="#111" opacity=".17" />
       ))}
+      <ellipse cx="337" cy="104" rx="6" ry="16" fill="#21272e" stroke="#81868b" strokeWidth="3" />
+      {stack.map((v, i) => {
+        const r = 40 + Math.sqrt(v / peak) * 55
+        const depth = Math.min(width * 0.4, 15)
+        const edge = width - 2
+        const label = String(v)
+        return (
+          <g key={i + ':' + v} transform={'translate(' + (74 + i * width) + ' 104)'}>
+            <g className={i >= kept ? s.arriving : undefined}>
+              <path
+                d={
+                  'M0 ' +
+                  -r +
+                  ' h' +
+                  edge +
+                  ' a' +
+                  depth +
+                  ' ' +
+                  r +
+                  ' 0 0 1 0 ' +
+                  2 * r +
+                  ' H0 a' +
+                  depth +
+                  ' ' +
+                  r +
+                  ' 0 0 1 0 ' +
+                  -2 * r
+                }
+                fill={tint(v, unit)}
+                stroke="#121417"
+                strokeWidth="2"
+              />
+              <rect x={-depth / 2} y={-r} width={edge + depth / 2} height={2 * r} fill="url(#rubber)" />
+              <ellipse
+                cx={edge}
+                rx={depth}
+                ry={r - 1}
+                fill={tint(v, unit)}
+                stroke="#000"
+                strokeOpacity=".5"
+                strokeWidth="2"
+              />
+              <ellipse
+                cx={edge}
+                rx={depth * 0.8}
+                ry={r - 8}
+                fill="#000"
+                fillOpacity=".3"
+                stroke="white"
+                strokeOpacity=".45"
+              />
+              <ellipse cx={edge} rx={depth * 0.22} ry="17" fill="url(#steel)" />
+              <path d={'M' + edge + ' -17h' + (263 - i * width - edge) + 'v34H' + edge} fill="url(#steel)" />
+              {width >= 27 && (
+                <text
+                  transform={'translate(' + edge * 0.35 + ' 0) rotate(-90)'}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill="#10161b"
+                  fontWeight="800"
+                  fontSize={Math.min(23, width * 0.48)}
+                >
+                  {label}
+                </text>
+              )}
+            </g>
+          </g>
+        )
+      })}
+      <ellipse cx="337" cy="104" rx="5" ry="15" fill="#21272e" stroke="#81868b" strokeWidth="2" />
     </svg>
   )
 }

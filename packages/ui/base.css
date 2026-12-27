@@ -53,3 +53,22 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+:where(button, summary, a, select, input, textarea) {
+  touch-action: manipulation;
+}
+:where(dialog) {
+  overscroll-behavior: contain;
+}
+:where(button, summary, a, input, textarea, select, [tabindex]) {
+  scroll-margin-block: 1.5rem;
+}
+:focus-visible {
+  outline: 3px solid #0673bc;
+  box-shadow: 0 0 0 7px #fff;
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

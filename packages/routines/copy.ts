@@ -122,7 +122,18 @@ export function applyEdits(exercise: Exercise, edits: Edit[], increment: number)
 
 function toPostExercise(e: Exercise) {
   const notes = e.pinned_notes?.map(({ content }) => ({ content })) ?? (e.notes ? [{ content: e.notes }] : [])
-  if (e.notes && e.pinned_notes?.length === 0) throw new Error('The two note fields disagree.')
+  // Hevy describes the deprecated field as the ordered pins joined together.
+  // POST ignores that field when pins are present, so a discrepancy would
+  // silently lose content. Allow different whitespace between pins.
+  if (e.notes && e.pinned_notes) {
+    const normalize = (s: string) => s.trim().replace(/\s+/gu, ' ')
+    const content = notes.map((note) => normalize(note.content))
+    const legacy = normalize(e.notes)
+    if (content.join(' ') !== legacy && content.join('') !== legacy)
+      throw new Error('The two note fields disagree. Check the exercise notes before copying.')
+  }
+  if (notes.some((note) => note.content.length > 10000))
+    throw new Error('An exercise note is too long to copy.')
   return {
     exercise_template_id: e.exercise_template_id,
     superset_id: e.superset_id,

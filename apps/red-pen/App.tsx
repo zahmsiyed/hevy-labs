@@ -113,12 +113,21 @@ function Change({
         <span className={s.lift}>
           {exercise.title}
           <small>{count ? count + ' warm-up' + (count > 1 ? 's' : '') + ' kept' : 'Working sets'}</small>
+          <span className={s.annotation}>
+            {approved
+              ? (edit.amount > 0 ? '+' : '') +
+                description +
+                (edit.kind === 'load' ? ' · round to ' + increment + ' kg' : ' · working only')
+              : 'Keep original'}
+          </span>
         </span>
         <span className={s.value}>
+          <small>Original</small>
           <del>{original}</del>
         </span>
         <ArrowRight size={16} className={s.arrow} />
         <span className={s.value}>
+          <small>{approved ? 'Proposed' : 'Excluded'}</small>
           <ins>{next}</ins>
         </span>
       </label>
@@ -189,6 +198,7 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
   const [variants, setVariants] = useState<string[]>([])
   const [rejected, setRejected] = useState<string[]>([])
   const [problem, setProblem] = useState('')
+  const [approvedCopies, approveCopies] = useState<string[]>([])
   const [review, setReview] = useState<BatchItem[]>([])
   const [receipts, setReceipts] = useState<Outcome[]>([])
   const [busy, setBusy] = useState(false)
@@ -240,6 +250,7 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
     setRejected([])
     setVariants([])
     setClarifying(false)
+    approveCopies([])
     setReview([])
     setReceipts([])
   }
@@ -256,7 +267,13 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
     }
   }
   async function confirm(items: BatchItem[], past: Outcome[] = []) {
-    if (lock.current || !canWrite || !items.length) return
+    if (
+      lock.current ||
+      !canWrite ||
+      !items.length ||
+      !items.every((item) => approvedCopies.includes(item.source.id))
+    )
+      return
     lock.current = true
     setBusy(true)
     const results = [...past]
@@ -360,6 +377,7 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
             <div className={s.prompt}>
               <h2>
                 <label htmlFor="edit-note">Coach’s note</label>
+                {sample && <span className={s.rehearsal}>Rehearsal only</span>}
               </h2>
               <div className={s.note}>
                 <textarea
@@ -437,7 +455,7 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
           <div className={s.intro}>
             <div>
               <div className={s.eyebrow}>
-                <span /> Routine editor
+                <span /> {sample ? 'Sample rehearsal · No Hevy writes' : 'Routine editor'}
               </div>
               <h1>{subject}</h1>
             </div>
@@ -450,7 +468,8 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
           </div>
 
           {results ? (
-            <div className={s.result}>
+            <div className={s.result} data-rehearsal={sample}>
+              {sample && <span className={s.simulation}>Simulation · In memory</span>}
               <div className={s.badge}>{unresolved ? <Info size={36} /> : <CircleCheck size={36} />}</div>
               <h2>
                 {unresolved
@@ -537,13 +556,35 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
                         <span>{exerciseSummary(applyEdits(e, item.edits, item.increment))}</span>
                       </div>
                     ))}
+                  <label className={s.approve}>
+                    <input
+                      type="checkbox"
+                      aria-label={'Approve copy of ' + item.source.title}
+                      checked={approvedCopies.includes(item.source.id)}
+                      disabled={busy}
+                      onChange={() => approveCopies(toggle(approvedCopies, item.source.id))}
+                    />
+                    {sample ? 'Include this copy in the rehearsal' : 'Approve this new copy'}
+                  </label>
                 </section>
               ))}
               <div className={s.footer}>
-                <button className={s.textButton} disabled={busy} onClick={() => setReview([])}>
+                <button
+                  className={s.textButton}
+                  disabled={busy}
+                  onClick={() => {
+                    approveCopies([])
+                    setReview([])
+                    focusWorkspace()
+                  }}
+                >
                   <ArrowLeft size={16} /> Back to edits
                 </button>
-                <button className={s.primary} disabled={busy} onClick={() => confirm(review)}>
+                <button
+                  className={s.primary}
+                  disabled={busy || !review.every((item) => approvedCopies.includes(item.source.id))}
+                  onClick={() => confirm(review)}
+                >
                   {busy ? 'Verifying…' : sample ? 'Confirm rehearsal' : 'Confirm and create'}
                   <ArrowRight size={16} />
                 </button>
@@ -608,6 +649,13 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
                     {chosen.length} of {visible.length}
                   </strong>{' '}
                   edits selected
+                  {chosen.length > 0 && (
+                    <span className={s.batchSize}>
+                      {' '}
+                      · {new Set(chosen.map((c) => c.routine.id)).size}{' '}
+                      {new Set(chosen.map((c) => c.routine.id)).size === 1 ? 'routine' : 'routines'}
+                    </span>
+                  )}
                 </p>
                 <button
                   className={s.textButton}
@@ -671,6 +719,7 @@ export default function App({ routines, mode, controls, writesEnabled }: AppProp
                     className={s.primary}
                     disabled={!canPreview}
                     onClick={() => {
+                      approveCopies([])
                       setReview(batch)
                       focusWorkspace()
                     }}

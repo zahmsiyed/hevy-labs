@@ -13,7 +13,14 @@ export function ledger(workouts: Workout[]) {
 }
 export function calculate(kg: number, body: number | undefined, mode: Convention) {
   if (!Number.isFinite(kg) || kg < 0) throw Error('Invalid load')
-  if (body === undefined) return { total: null, added: mode === 'added' ? kg : null, relative: null }
+  // A missing weigh-in rules out derived quantities only. A recorded total
+  // already includes body mass and is useful without an inferred breakdown.
+  if (body === undefined)
+    return {
+      total: mode === 'total' && kg > 0 ? kg : null,
+      added: mode === 'added' ? kg : null,
+      relative: null,
+    }
   if (!Number.isFinite(body) || body <= 0 || body > 600) throw Error('Invalid body mass')
   const total = mode === 'total' ? kg : body + kg
   if (total < body - 1e-6) throw Error('Recorded total below body mass')

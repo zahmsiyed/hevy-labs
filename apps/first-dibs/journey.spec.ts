@@ -86,3 +86,12 @@ test('connected views require actual order confirmation and withhold a direction
   await page.getByLabel('Priority lift').selectOption({ label: 'Cable fly' })
   await expect(confirmation).not.toBeChecked()
 })
+test('the featured pair opens each dated workout and the selected exercise position', async ({ page }) => {
+  await page.goto('/first-dibs/')
+  const pair = page.getByRole('region', { name: 'First matched pair' })
+  for (const [i, title] of ['Upper body B', 'Upper body A'].entries()) {
+    await pair.getByRole('button').nth(i).click()
+    await expect(pair).toContainText(title)
+    await expect(pair.locator('li strong')).toHaveText('Incline dumbbell press')
+  }
+})

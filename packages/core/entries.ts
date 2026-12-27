@@ -74,7 +74,7 @@ export const entries: Record<AppId, Entry> = {
     steps: [
       'Select **Fewer sets** and **Review edits**. The phrase “rows” requires clarification.',
       'Choose **Select all variations** and **Show changes**. Expand a calculation and toggle an individual edit off and back on.',
-      'Choose **Review 2 copies**, then **Confirm rehearsal**. Read the simulated results. This exercise creates nothing in Hevy.',
+      'Choose **Review 2 copies**, check each proposed copy and choose **Confirm rehearsal**. Read the simulated results. This exercise creates nothing in Hevy.',
     ],
     live: 'With an approved test account, preview a small edit and verify both sides. Stop before confirmation unless authorized to create a real routine. Check both original and copy in Hevy. If uncertain, use Check saved copy and inspect Hevy before any further action.',
     limits:

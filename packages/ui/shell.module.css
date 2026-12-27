@@ -125,3 +125,27 @@
     min-height: 32px;
   }
 }
+.controls button,
+.footer a,
+.dialog .close {
+  min-height: 44px;
+}
+.dialog .close {
+  min-width: 44px;
+  top: 12px;
+  right: 12px;
+}
+.dialog h2 {
+  padding-right: 32px;
+}
+@media (max-width: 360px) {
+  .controls {
+    gap: 5px;
+  }
+  .controls button {
+    padding: 6px 8px;
+  }
+  .controls button svg {
+    display: none;
+  }
+}

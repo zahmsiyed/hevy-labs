@@ -71,7 +71,7 @@ export default function App({ workouts, mode, controls }: AppProps) {
   const [error, report] = useState('')
   const name = attempts[0]?.exercise.title
   const rows = best(attempts, count).map((a) => {
-    const body = masses[a.session.id]
+    const body = Object.hasOwn(masses, a.session.id) ? masses[a.session.id] : undefined
     const kg = a.set.weight_kg
     const invalid = body !== undefined && convention === 'total' && body > kg
     return {
@@ -84,6 +84,18 @@ export default function App({ workouts, mode, controls }: AppProps) {
   })
   const i = selected ?? rows.length - 1
   const current = rows[i]
+  const endpoints = rows.length > 1 ? [rows[0], rows[rows.length - 1]] : rows
+  const fixed =
+    endpoints.length === 2 && endpoints[0].added != null && endpoints[0].added === endpoints[1].added
+  const difference =
+    endpoints.length === 2 && endpoints[0].total != null && endpoints[1].total != null
+      ? endpoints[1].total - endpoints[0].total
+      : null
+  const value = (n: number | null | undefined) => (n == null ? '—' : formatLoad(n, unit))
+  const breakdown = !!current && current.total != null && current.added != null && current.body != null
+  const monthly = (str: string) =>
+    new Date(str).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
   const number = (x: number) => (metric === 'relative' ? round(x) : round(inUnit(x, unit)))
   const suffix = metric === 'relative' ? '× BW' : unit
   const comparable = rows.filter((a) => a[metric] !== null)
@@ -189,8 +201,8 @@ export default function App({ workouts, mode, controls }: AppProps) {
                     confirm(false)
                   }}
                 >
-                  <option value="added">Added weight only</option>
-                  <option value="total">Total including body</option>
+                  <option value="added">Added only</option>
+                  <option value="total">Body included</option>
                 </select>
               </label>
               <label className={s.check}>
@@ -219,6 +231,59 @@ export default function App({ workouts, mode, controls }: AppProps) {
                 </button>
               ))}
             </div>
+            <section className={s.entries} aria-label="First and latest recorded attempts">
+              <div className={s.columns}>
+                <span>{count} reps</span>
+                <span>Body</span>
+                <span />
+                <span>Added</span>
+                <span />
+                <span>Total</span>
+              </div>
+              {endpoints.map((r, n) => (
+                <button
+                  key={r.session.id}
+                  className={s.columns}
+                  aria-label={
+                    'Show ' + shortDate(r.session.start_time) + ' · ' + value(r.kg) + ' ' + unit + ' logged'
+                  }
+                  aria-pressed={r === current}
+                  onClick={() => {
+                    pick(n ? rows.length - 1 : 0)
+                    editing(false)
+                    document.getElementById('ledger-entry')?.focus()
+                  }}
+                >
+                  <span>{monthly(r.session.start_time)}</span>
+                  <b>{value(r.body)}</b>
+                  <small>+</small>
+                  <b>{value(r.added)}</b>
+                  <small>=</small>
+                  <b>{value(r.total)}</b>
+                </button>
+              ))}
+              <p>
+                In {unit} · Body entered by hand ·{' '}
+                {convention === 'added' ? 'Added logged, total calculated' : 'Total logged, added calculated'}
+                .
+              </p>
+              {fixed && difference != null && (
+                <strong>
+                  Same added weight.{' '}
+                  {difference === 0
+                    ? 'Same total.'
+                    : 'Total ' +
+                      (difference > 0 ? 'up ' : 'down ') +
+                      value(Math.abs(difference)) +
+                      ' ' +
+                      unit +
+                      '.'}
+                </strong>
+              )}
+              {endpoints.some((r) => r.body == null) && (
+                <p>Choose a date to enter body mass. Dashes mean unknown.</p>
+              )}
+            </section>
             <button className={s.compare} aria-expanded={compare} onClick={() => showComparison(!compare)}>
               {compare ? 'Hide records' : 'Compare records'} <ArrowUpRight size={16} />
             </button>
@@ -265,6 +330,9 @@ export default function App({ workouts, mode, controls }: AppProps) {
               {metric === 'total' && <span>Body mass</span>}
               <span>{metric === 'relative' ? 'System load ÷ body mass' : 'Added weight'}</span>
             </div>
+            {metric === 'total' && rows.some((r) => r.body == null && r.total != null) && (
+              <p>Striped bars show a logged total with no weigh-in.</p>
+            )}
             <div className={s.chart} aria-label="Matched attempts">
               {rows.map((r, j) => {
                 const v = r[metric]
@@ -288,9 +356,11 @@ export default function App({ workouts, mode, controls }: AppProps) {
                         style={{
                           height: v === null ? '8%' : Math.max(2, (v / Math.max(high ?? 1, 0.01)) * 83) + '%',
                         }}
-                        className={v === null ? s.unknown : s.loaded}
+                        className={
+                          v === null ? s.unknown : metric === 'total' && r.body == null ? s.unsplit : s.loaded
+                        }
                       >
-                        {metric === 'total' && r.total !== null && (
+                        {metric === 'total' && r.total !== null && r.body != null && r.added != null && (
                           <div style={{ height: (100 * r.body) / r.total + '%' }} />
                         )}
                       </div>
@@ -305,7 +375,13 @@ export default function App({ workouts, mode, controls }: AppProps) {
                 )
               })}
             </div>
-            <div className={s.detail}>
+            <div
+              className={s.detail}
+              id="ledger-entry"
+              tabIndex={-1}
+              role="group"
+              aria-label="Selected session"
+            >
               <div className={s.row}>
                 <button
                   disabled={!i}
@@ -329,7 +405,7 @@ export default function App({ workouts, mode, controls }: AppProps) {
                   <ChevronRight />
                 </button>
               </div>
-              <div className={s.source}>
+              <div className={s.source} aria-live="polite">
                 {current.session.title} · Set {current.set.index + 1} · {count} reps at{' '}
                 {formatLoad(current.kg, unit)} {unit} logged
               </div>
@@ -338,7 +414,10 @@ export default function App({ workouts, mode, controls }: AppProps) {
                   Body mass exceeds this logged total. Check your convention or correct the weigh-in.
                 </p>
               ) : (
-                <div className={s.sum}>
+                <div
+                  className={s.sum}
+                  aria-label={breakdown ? 'Full load calculation' : 'Incomplete breakdown'}
+                >
                   <span>
                     Body mass<b>{current.body ? formatLoad(current.body, unit) : '—'}</b>
                   </span>

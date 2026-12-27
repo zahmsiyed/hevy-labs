@@ -110,9 +110,16 @@ function PlateList({ stack, unit }: { stack: number[]; unit: Unit }) {
   )
 }
 
-function Instructions({ step, unit }: { step: Step; unit: Unit }) {
+function Instructions({ step, unit, showKept = false }: { step: Step; unit: Unit; showKept?: boolean }) {
+  const keep = step.stack.slice(0, step.stack.length - step.add.length)
   return (
     <div className={s.steps}>
+      {showKept && step.moves > 0 && keep.length > 0 && (
+        <span className={s.kept}>
+          <em>Keep</em>
+          <PlateList stack={keep} unit={unit} />
+        </span>
+      )}
       {step.remove.length > 0 && (
         <span>
           <em>Remove</em>
@@ -254,6 +261,9 @@ function Rack({ rack, update, unit, bar, collar, setBar, setCollar, active, chan
       <p>
         {used} of {maxPairs} pairs · Include plates on the bar that you can keep using.
       </p>
+      <a className={s.mobileLink} href="#load-step">
+        Back to {active ? 'loading' : 'the plan'}
+      </a>
     </aside>
   )
 }
@@ -463,9 +473,9 @@ function BlockPlanner({
           </section>
         ) : (
           <>
-            <div ref={action} className={s.feature}>
+            <div ref={action} id="load-step" tabIndex={-1} className={s.feature}>
               {step ? (
-                <div>
+                <div aria-live="polite" aria-atomic="true">
                   <div className={s.line}>
                     <span className={s.setNo}>
                       {active ? 'Set' : 'Preview'} {String(done + preview + 1).padStart(2, '0')} /{' '}
@@ -475,17 +485,27 @@ function BlockPlanner({
                   </div>
                   <div className={s.hero}>
                     <div className={s.load}>
-                      <strong>{step.target}</strong> {unit}
+                      <small>Target total</small>
+                      <strong data-wide={String(step.target).length > 4}>{step.target}</strong> {unit}
                     </div>
-                    <Bar stack={step.stack} unit={unit} />
+                    <Bar
+                      key={step.stack.join('/')}
+                      stack={step.stack}
+                      unit={unit}
+                      kept={step.stack.length - step.add.length}
+                    />
                   </div>
+                  <p className={s.now}>
+                    {active ? 'On the bar now' : 'Start with'} ·{' '}
+                    {step.before.length ? step.before.join(' / ') + ' ' + unit + ' per side' : 'Bare bar'}
+                  </p>
                   <div className={s.line}>
-                    <h2 className={s.side}>Changes per side</h2>
+                    <h2 className={s.side}>Changes per side · {unit}</h2>
                     <b>{moves(step.moves)}</b>
                   </div>
-                  <Instructions step={step} unit={unit} />
+                  <Instructions step={step} unit={unit} showKept />
                   <p className={s.stack}>
-                    Final stack ·{' '}
+                    Target per side ·{' '}
                     {step.stack.length ? step.stack.join(' / ') + ' ' + unit + ' · inside out' : 'Bare bar'}
                   </p>
                 </div>
@@ -515,7 +535,7 @@ function BlockPlanner({
                   </div>
                 )
               )}
-              {active && (
+              {active && !step && (
                 <p className={s.now}>
                   On the bar now ·{' '}
                   {current.length ? current.join(' / ') + ' ' + unit + ' per side' : 'No plates'}

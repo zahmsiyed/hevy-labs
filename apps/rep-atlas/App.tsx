@@ -149,9 +149,10 @@ interface ChartProps {
   unit: Unit
   inspect: (marker: Marker) => void
   match?: Match
+  top?: Match
 }
 
-function Plot({ marks, unit, inspect, match }: ChartProps) {
+function Plot({ marks, unit, inspect, match, top }: ChartProps) {
   const el = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(700)
   const [focus, setFocus] = useState<Marker>()
@@ -160,7 +161,7 @@ function Plot({ marks, unit, inspect, match }: ChartProps) {
     observer.observe(el.current!)
     return () => observer.disconnect()
   }, [])
-  const h = width < 450 ? 270 : 340
+  const h = width < 450 ? 244 : 328
   const x = scaleLinear()
     .domain([
       inUnit(Math.min(...marks.map((m) => m.kg)), unit),
@@ -186,137 +187,210 @@ function Plot({ marks, unit, inspect, match }: ChartProps) {
   const points = [...coords.values()].sort(
     (a, b) => Number(a.some((m) => m.frontier)) - Number(b.some((m) => m.frontier)),
   )
+  const flags = match ? (top && top !== match ? [match, top] : [match]) : []
   return (
     <div ref={el} className={s.plot}>
-      <svg
-        width="100%"
-        height={h}
-        viewBox={'0 0 ' + width + ' ' + h}
-        role="group"
-        aria-label="Repetitions by load. Select any point to view the recorded sets."
-      >
-        <defs>
-          <linearGradient id="atlas-shade" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#4459ee" stopOpacity=".13" />
-            <stop offset="100%" stopColor="#4459ee" stopOpacity=".015" />
-          </linearGradient>
-        </defs>
-        <text x={6} y={12} className={s.axis}>
-          Reps
-        </text>
-        {y
-          .ticks(5)
-          .filter(Number.isInteger)
-          .map((v) => (
+      {flags.length > 0 && (
+        <div className={s.flags} aria-live="polite">
+          {flags.map((m, i) => (
+            <button
+              key={m.kg}
+              onClick={() => inspect(m.later)}
+              aria-label={
+                'Inspect ' +
+                formatLoad(m.kg, unit) +
+                ' ' +
+                unit +
+                ' · ' +
+                m.earlier.reps +
+                ' to ' +
+                count(m.later.reps, 'rep')
+              }
+            >
+              <span>
+                {formatLoad(m.kg, unit)} {unit} · {i === 1 || m === top ? 'heaviest shared' : 'best reps'}
+              </span>
+              <strong>
+                {m.delta === 0 ? (
+                  'Still ' + count(m.later.reps, 'rep')
+                ) : (
+                  <>
+                    {m.earlier.reps} <ArrowRight size={19} aria-hidden /> {count(m.later.reps, 'rep')}
+                  </>
+                )}
+              </strong>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={s.canvas}>
+        <svg
+          width="100%"
+          height={h}
+          viewBox={'0 0 ' + width + ' ' + h}
+          role="group"
+          aria-label="Repetitions by load. Select any point to view the recorded sets."
+        >
+          <rect
+            width={width}
+            height={h}
+            fill="transparent"
+            onClick={(event) => {
+              // A near miss should still select the nearest real point, never a line value.
+              const bounds = event.currentTarget.getBoundingClientRect()
+              const px = event.clientX - bounds.left,
+                py = event.clientY - bounds.top
+              let radius = 22
+              let found: Marker | undefined
+              for (const m of marks) {
+                const distance = Math.hypot(xy(m) - px, y(m.reps) - py)
+                if (distance < radius) {
+                  found = m
+                  radius = distance
+                }
+              }
+              if (found) inspect(found)
+            }}
+          />
+          <defs>
+            <linearGradient id="atlas-shade" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="#4459ee" stopOpacity=".13" />
+              <stop offset="100%" stopColor="#4459ee" stopOpacity=".015" />
+            </linearGradient>
+          </defs>
+          <text x={0} y={12} className={s.axis}>
+            Reps
+          </text>
+          {y
+            .ticks(5)
+            .filter(Number.isInteger)
+            .map((v) => (
+              <g key={v}>
+                <line y1={y(v)} y2={y(v)} x1={34} x2={width - 21} stroke="#e1e5ec" />
+                <text x={18} y={y(v) + 4} textAnchor="end">
+                  {v}
+                </text>
+              </g>
+            ))}
+          {x.ticks(Math.max(2, Math.floor(width / 70))).map((v) => (
             <g key={v}>
-              <line y1={y(v)} y2={y(v)} x1={34} x2={width - 21} stroke="#e1e5ec" />
-              <text x={18} y={y(v) + 4} textAnchor="end">
+              <line x1={x(v)} x2={x(v)} y1={33} y2={h - 32} stroke="#e1e5ec" strokeDasharray="3 4" />
+              <text x={x(v)} y={h - 10} textAnchor="middle">
                 {v}
               </text>
             </g>
           ))}
-        {x.ticks(Math.max(2, Math.floor(width / 70))).map((v) => (
-          <g key={v}>
-            <line x1={x(v)} x2={x(v)} y1={33} y2={h - 32} stroke="#e1e5ec" strokeDasharray="3 4" />
-            <text x={x(v)} y={h - 10} textAnchor="middle">
-              {v}
-            </text>
-          </g>
-        ))}
-        {last.length > 1 && (
-          <path
-            d={path(last) + ' L' + xy(last.at(-1)!) + ' ' + y(0) + ' L' + xy(last[0]) + ' ' + y(0) + ' Z'}
-            fill="url(#atlas-shade)"
-          />
-        )}
-        {match && (
-          <g>
-            <rect
-              x={xy(match.earlier) - 12}
-              width={24}
-              y={20}
-              height={h - 52}
-              rx={12}
-              fill="#3348ee"
-              opacity=".06"
+          {last.length > 1 && (
+            <path
+              d={path(last) + ' L' + xy(last.at(-1)!) + ' ' + y(0) + ' L' + xy(last[0]) + ' ' + y(0) + ' Z'}
+              fill="url(#atlas-shade)"
             />
-            <line
-              x1={xy(match.earlier)}
-              x2={xy(match.later)}
-              y1={y(match.earlier.reps)}
-              y2={y(match.later.reps)}
-              stroke="#2533bc"
-              strokeWidth={2}
-            />
-          </g>
-        )}
-        {windows.map((period) => (
-          <path
-            key={period}
-            d={path(marks.filter((m) => m.frontier && m.period === period)) ?? ''}
-            fill="none"
-            stroke={period === 'earlier' ? '#c55c2d' : '#354bea'}
-            strokeWidth={2.6}
-            strokeDasharray={period === 'earlier' ? '6 6' : 'none'}
-          />
-        ))}
-        {points.map((group) => {
-          const m = group[group.length - 1]
-          const selected = m.kg === match?.kg && group.some((p) => p === match.earlier || p === match.later)
-          const dim = group.every((p) => !p.frontier)
-          const tags = group.map((p) => label(p.period)).join(' and ')
-          const name = tags + ' · ' + formatLoad(m.kg, unit) + ' ' + unit + ' × ' + count(m.reps, 'rep')
-          return (
-            <g
-              className={s.point}
-              transform={'translate(' + xy(m) + ' ' + y(m.reps) + ')'}
-              key={m.kg + '-' + m.reps}
-              role="button"
-              aria-label={name}
-              tabIndex={0}
-              onMouseEnter={() => setFocus(m)}
-              onMouseLeave={() => setFocus(undefined)}
-              onFocus={() => setFocus(m)}
-              onBlur={() => setFocus(undefined)}
-              onClick={() => {
-                setFocus(undefined)
-                inspect(m)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  inspect(m)
-                }
-              }}
-            >
-              <circle r={width < 480 ? 8 : 10} fill="transparent" className={s.ring} />
-              {selected && <circle r={10} fill="white" stroke="#bec7d7" />}
-              {group.map((p) => (
-                <circle
-                  key={p.period}
-                  r={p.period === 'earlier' && group.length === 2 ? 7 : p.frontier ? 5 : 3.5}
-                  fill={p.period === 'earlier' ? 'white' : '#354bea'}
-                  stroke={p.period === 'earlier' ? '#c55c2d' : 'white'}
-                  strokeWidth={dim ? 1.4 : 2.4}
-                  opacity={p.frontier || selected ? 1 : 0.58}
-                />
-              ))}
+          )}
+          {match && (
+            <g>
+              <rect
+                x={xy(match.earlier) - 12}
+                width={24}
+                y={20}
+                height={h - 52}
+                rx={12}
+                fill="#3348ee"
+                opacity=".06"
+              />
+              <line
+                x1={xy(match.earlier)}
+                x2={xy(match.later)}
+                y1={y(match.earlier.reps)}
+                y2={y(match.later.reps)}
+                stroke="#2533bc"
+                strokeWidth={2}
+              />
             </g>
-          )
-        })}
-      </svg>
-      <span>Load ({unit})</span>
-      {focusMark && (
-        <div
-          className={s.hint}
-          style={{
-            top: Math.max(0, y(focusMark.reps) - 52),
-            left: Math.max(0, Math.min(width - 142, xy(focusMark) - 71)),
-          }}
-        >
-          {formatLoad(focusMark.kg, unit)} {unit} × {count(focusMark.reps, 'rep')}
-        </div>
-      )}
+          )}
+          {flags.map((m, i) => {
+            const px = xy(m.later)
+            const py = y(Math.max(m.earlier.reps, m.later.reps))
+            const sx = flags.length === 1 ? width / 2 : i ? width * 0.75 : width * 0.25
+            return (
+              <path
+                key={m.kg}
+                d={'M' + sx + ' 0 V7 H' + px + ' V' + (py - 10)}
+                fill="none"
+                stroke={i ? '#6b7899' : '#223acb'}
+                strokeDasharray={i ? '3 3' : undefined}
+                strokeWidth={1.5}
+                pointerEvents="none"
+              />
+            )
+          })}
+          {windows.map((period) => (
+            <path
+              key={period}
+              d={path(marks.filter((m) => m.frontier && m.period === period)) ?? ''}
+              fill="none"
+              stroke={period === 'earlier' ? '#c55c2d' : '#354bea'}
+              strokeWidth={2.6}
+              strokeDasharray={period === 'earlier' ? '6 6' : 'none'}
+            />
+          ))}
+          {points.map((group) => {
+            const m = group[group.length - 1]
+            const selected = m.kg === match?.kg && group.some((p) => p === match.earlier || p === match.later)
+            const dim = group.every((p) => !p.frontier)
+            const tags = group.map((p) => label(p.period)).join(' and ')
+            const name = tags + ' · ' + formatLoad(m.kg, unit) + ' ' + unit + ' × ' + count(m.reps, 'rep')
+            return (
+              <g
+                className={s.point}
+                transform={'translate(' + xy(m) + ' ' + y(m.reps) + ')'}
+                key={m.kg + '-' + m.reps}
+                role="button"
+                aria-label={name}
+                tabIndex={0}
+                onMouseEnter={() => setFocus(m)}
+                onMouseLeave={() => setFocus(undefined)}
+                onFocus={() => setFocus(m)}
+                onBlur={() => setFocus(undefined)}
+                onClick={() => {
+                  setFocus(undefined)
+                  inspect(m)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    inspect(m)
+                  }
+                }}
+              >
+                <circle r={width < 480 ? 8 : 10} fill="transparent" className={s.ring} />
+                {selected && <circle r={10} fill="white" stroke="#bec7d7" />}
+                {group.map((p) => (
+                  <circle
+                    key={p.period}
+                    r={p.period === 'earlier' && group.length === 2 ? 7 : p.frontier ? 5 : 3.5}
+                    fill={p.period === 'earlier' ? 'white' : '#354bea'}
+                    stroke={p.period === 'earlier' ? '#c55c2d' : 'white'}
+                    strokeWidth={dim ? 1.4 : 2.4}
+                    opacity={p.frontier || selected ? 1 : 0.58}
+                  />
+                ))}
+              </g>
+            )
+          })}
+        </svg>
+        <span>Load ({unit})</span>
+        {focusMark && (
+          <div
+            className={s.hint}
+            style={{
+              top: Math.max(0, y(focusMark.reps) - 52),
+              left: Math.max(0, Math.min(width - 142, xy(focusMark) - 71)),
+            }}
+          >
+            {formatLoad(focusMark.kg, unit)} {unit} × {count(focusMark.reps, 'rep')}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -421,7 +495,7 @@ function Comparison({
         </div>
       </div>
       <div className={s.result}>
-        <span className={s.overline}>At the top</span>
+        <span className={s.overline}>Heaviest shared load</span>
         <p>
           {top.delta === 0 ? (
             <>
@@ -454,15 +528,16 @@ function Explorer({ lift, unit }: { lift: Lift; unit: Unit }) {
   const [selected, selectLoad] = useState<number>()
   const [modal, open] = useState<'dates' | 'info' | Marker>()
   const [table, setTable] = useState(false)
+  const chart = useRef<HTMLElement>(null)
   const { marks, matches, best } = useMemo(() => atlas(lift.sets, periods), [lift, periods])
   const match = matches.find((m) => m.kg === selected) ?? [...matches].sort((a, b) => b.delta - a.delta)[0]
-  const chartProps = { unit, marks, match, inspect: open }
+  const chartProps = { unit, marks, match, top: matches.at(-1), inspect: open }
   const close = () => open(undefined)
   const year = periods.earlier.start.slice(0, 4) !== periods.later.end.slice(0, 4)
   return (
     <>
       <div className={s.layout}>
-        <section className={s.chart}>
+        <section ref={chart} className={s.chart}>
           <div className={s.chartHeader}>
             <h2>
               Strength frontier{' '}
@@ -503,7 +578,7 @@ function Explorer({ lift, unit }: { lift: Lift; unit: Unit }) {
           <p className={s.help}>
             {table
               ? '★ marks frontier sets. Choose a source to inspect its workout.'
-              : 'Each point is a logged set. Select one to inspect its workout.'}
+              : 'Tap a point to see the workout. Rings show earlier sets, dots show later ones.'}
           </p>
         </section>
         {match ? (
@@ -530,7 +605,16 @@ function Explorer({ lift, unit }: { lift: Lift; unit: Unit }) {
           </h2>
           <div>
             {matches.map((m) => (
-              <button key={m.kg} aria-pressed={m === match} onClick={() => selectLoad(m.kg)}>
+              <button
+                key={m.kg}
+                aria-pressed={m === match}
+                onClick={() => {
+                  selectLoad(m.kg)
+                  const group = chart.current
+                  if (group && group.getBoundingClientRect().top < -60)
+                    group.scrollIntoView({ block: 'start' })
+                }}
+              >
                 <span>
                   {formatLoad(m.kg, unit)} {unit}
                 </span>

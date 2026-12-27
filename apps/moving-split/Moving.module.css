@@ -680,3 +680,147 @@
   clip-path: inset(50%);
   overflow: hidden;
 }
+.app .headline {
+  margin: 23px 0 18px;
+}
+.headline h1 {
+  font-size: clamp(26px, 3.7vw, 42px);
+}
+.headline h1 span {
+  display: block;
+}
+.headline h1 span + span {
+  color: #38634d;
+}
+.app .tabs button,
+.app .settings,
+.dialog button,
+.app summary {
+  min-height: 44px;
+}
+.track,
+.app .track button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.track {
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  margin-top: 10px;
+  color: var(--ink);
+  font:
+    500 13px 'IBM Plex Mono',
+    monospace;
+}
+.track > span {
+  flex: none;
+}
+.app .track button {
+  text-align: left;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.track i {
+  background: var(--shade);
+  border: 1px solid var(--color);
+  height: 15px;
+  width: 15px;
+  border-radius: 4px;
+}
+.track i,
+.track svg {
+  flex: none;
+}
+.app .session[aria-current='true'] {
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    inset 0 0 0 4px #fffef8;
+}
+.caption {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .app header {
+    padding: 10px 0;
+    gap: 6px;
+  }
+  .app .headline {
+    margin: 13px 0;
+    gap: 12px;
+  }
+  .headline small {
+    font-size: 11px;
+  }
+  .board {
+    padding: 8px 9px 10px;
+  }
+  .board .line {
+    gap: 6px;
+  }
+  .track {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .grid {
+    --label: 32px;
+  }
+  .grid .session {
+    padding: 7px 6px;
+  }
+  .app .session[aria-current='true'] .day {
+    font-weight: 700;
+  }
+  .app .tabs button {
+    padding-inline: 5px;
+  }
+  .app .settings {
+    padding: 6px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .column {
+    letter-spacing: 0;
+  }
+  .scroller {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 369px) {
+  .app .settings {
+    font-size: 12px;
+  }
+  .settings svg,
+  .legend small {
+    display: none;
+  }
+  .legend em {
+    width: 13px;
+    height: 13px;
+  }
+}
+@media (max-width: 680px) {
+  .cycles {
+    --label: 44px;
+  }
+  .cycles .row small {
+    font-size: 10px;
+  }
+  .cycles .cell > span {
+    padding-inline: 0;
+  }
+  .app .cycles .session {
+    padding: 8px 5px;
+  }
+  .cycles .session.toneOther b {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cycles .session.toneOther .short {
+    display: block;
+  }
+}

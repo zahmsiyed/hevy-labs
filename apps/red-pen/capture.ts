@@ -13,6 +13,8 @@ export async function capture(page: Page, shot: (n: number) => Promise<void>) {
   await page.getByLabel('View calculation for Bent Over Row (Barbell)').click()
   await shot(2)
   await tap('Review 2 copies')
+  for (const checkbox of await page.getByRole('checkbox', { name: /Approve copy of/ }).all())
+    await checkbox.check()
   await tap('Confirm rehearsal')
   await page.getByText('Rehearsal complete').waitFor()
   await shot(3)

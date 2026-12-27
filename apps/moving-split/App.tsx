@@ -246,6 +246,7 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
   const [prefs, configure] = useState(initial)
   const [edits, correct] = useState(new Map<string, number>())
   const [mode, setMode] = useState<Mode>('weeks')
+  const [selection, select] = useState<string>()
   const [modal, open] = useState<'setup' | Entry>()
   const close = () => open(undefined)
   const { entries, weeks, cycles, longest, omitted } = useMemo(
@@ -274,6 +275,12 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
     )
   const first = entries[0],
     last = entries.at(-1)!
+  const selected = entries.find((e) => e.workout.id === selection) ?? longest ?? first
+  const cycle = cycles.findIndex((row) => row.slots.includes(selected) || row.extras.includes(selected))
+  const inspect = (e: Entry) => {
+    select(e.workout.id)
+    open(e)
+  }
   const years = yearAt(first.day) !== yearAt(last.day)
   const columns =
     mode === 'weeks'
@@ -286,7 +293,8 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
       <button
         key={e.workout.id}
         data-session={e.index}
-        onClick={() => open(e)}
+        aria-current={selected === e ? 'true' : undefined}
+        onClick={() => inspect(e)}
         className={s.session + ' ' + tone(e.label)}
         style={{ viewTransitionName: 'workout-' + e.index }}
       >
@@ -321,12 +329,14 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
       <div className={s.headline}>
         <div>
           <small>
-            {plural(entries.length, 'session')} · {prefs.zone}
-          </small>
-          <h1>
+            {plural(entries.length, 'session')} ·{' '}
             {first.day === last.day
               ? dateText(last.day, true)
               : dateText(first.day, years) + ' – ' + dateText(last.day, true)}
+          </small>
+          <h1>
+            <span>{plural(weeks.length, 'active week')}</span>{' '}
+            <span>{plural(complete, 'complete rotation')}</span>
           </h1>
         </div>
         <div className={s.tabs}>
@@ -362,6 +372,17 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
             <SlidersHorizontal size={16} /> Set rotation
           </button>
         </div>
+        <div className={s.track} aria-live="polite">
+          <button
+            onClick={() => inspect(selected)}
+            aria-label={'Inspect selected session on ' + dateText(selected.day, true)}
+          >
+            <i className={tone(selected.label)} />
+            {dateText(selected.day, years)} · {phase(selected.label, labels)}
+            {selected.extra && selected.label !== EXTRA ? ' · Extra' : ''} <ArrowUpRight size={16} />
+          </button>
+          <span>Cycle {num(cycle + 1)}</span>
+        </div>
         {mode === 'list' ? (
           <div className={s.list}>{entries.map(item)}</div>
         ) : (
@@ -370,7 +391,7 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
               className={s.grid + ' ' + (mode === 'weeks' ? s.weeks : s.cycles)}
               style={{
                 gridTemplateColumns: 'var(--label) repeat(' + columns.length + ', minmax(0,1fr))',
-                minWidth: mode === 'cycles' ? 46 + columns.length * 78 : undefined,
+                minWidth: mode === 'cycles' ? 48 + columns.length * 55 : undefined,
               }}
             >
               <span className={s.column}>{mode === 'weeks' ? 'Week' : 'Cycle'}</span>
@@ -417,7 +438,7 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
           <span>Select a session to inspect or relabel it.</span>
           <span aria-live="polite">
             {mode === 'weeks'
-              ? plural(weeks.length, 'active week')
+              ? prefs.zone
               : mode === 'cycles'
                 ? complete + ' of ' + cycles.length + ' cycles complete'
                 : plural(entries.length, 'session') + ' by start time'}
@@ -426,16 +447,16 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
       </div>
       <div className={s.notes}>
         <div>
-          <h2>{plural(complete, 'complete rotation')}</h2>
+          <h2>{mode === 'weeks' ? 'Follow a session' : 'Reading the rotation'}</h2>
           <p>
             {mode === 'weeks'
-              ? 'Switch to Rotations to see the same sessions lined up by training phase.'
+              ? 'Select a date, then switch to Rotations. The outlined workout moves to its training phase.'
               : 'An earlier phase starts a new cycle. Repeated phases and uncertain labels stay in Other. Days include both start and end dates.'}
           </p>
           {omitted > 0 && <p>{omitted} duplicate or undated records excluded.</p>}
         </div>
         {longest && (
-          <button onClick={() => open(longest)}>
+          <button onClick={() => inspect(longest)}>
             <div>
               <small>Longest gap</small>
               <strong>
@@ -487,6 +508,9 @@ function Timeline({ workouts }: Pick<AppProps, 'workouts'>) {
             else copy.set(modal.workout.id, value)
             correct(copy)
             close()
+            requestAnimationFrame(() =>
+              document.querySelector<HTMLButtonElement>('[data-session][aria-current="true"]')?.focus(),
+            )
           }}
         />
       )}
