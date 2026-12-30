@@ -73,6 +73,7 @@ const tokens = z.object({
     .regex(/^bearer$/i)
     .optional(),
   user_id: idSchema.optional(),
+  username: z.string().nullish(),
 })
 export const authorizeUrl = (slug: AppId, client: OAuthClient, state: string) => {
   const params = new URLSearchParams({

@@ -10,7 +10,7 @@ if (!Object.hasOwn(catalog, id) || !revision || !/^[a-f0-9]{40}$/.test(revision)
   throw Error('Supply an app ID and an exact source revision')
 if (existsSync('.hosted')) throw Error('Build each project in its own clean checkout')
 const pilot = process.env.LIFT_STAGE === 'owner-test'
-const reviewed = id === 'gym-court' && process.env.POLICY_APPROVED === 'true'
+const reviewed = process.env.POLICY_APPROVED === 'true'
 if (pilot && (!reviewed || !process.env.VITE_CONTACT || !process.env.VITE_HOSTING_DISCLOSURE))
   throw Error('The owner pilot requires approved public disclosures')
 using dir = mkdtempDisposableSync(resolve('.build-'))
@@ -29,6 +29,7 @@ execFileSync(process.execPath, ['--import', 'tsx', resolve('scripts/build.ts'), 
     PATH: process.env.PATH,
     NODE_ENV: 'production',
     VITE_SOURCE_REVISION: revision,
+    VITE_OWNER_TEST: pilot ? 'true' : 'false',
     VITE_CONTROLLER: 'Zahm Siyed',
     VITE_HOSTED_SAMPLE: pilot ? 'false' : 'true',
     VITE_CONTACT: reviewed ? process.env.VITE_CONTACT : '',

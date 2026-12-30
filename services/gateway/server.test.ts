@@ -28,6 +28,7 @@ const sid = '__Host-hevy-session'
 async function testServer(
   options: {
     allowedUser?: string
+    allowedUsername?: string
     store?: Store
     send?: Transport
     key?: Buffer
@@ -41,6 +42,7 @@ async function testServer(
   const app = await buildGateway({
     apps,
     allowedUser: options.allowedUser,
+    allowedUsername: options.allowedUsername,
     key: options.key ?? randomBytes(32),
     store,
     now: () => now,
@@ -86,6 +88,16 @@ async function testServer(
 }
 
 describe('OAuth and isolation', () => {
+  it('accepts only the configured owner username in all ten clients', async () => {
+    const { app, begin, connect } = await testServer({ allowedUsername: 'owner' })
+    for (const slug of Object.keys(catalog) as AppId[]) {
+      const flow = await begin(slug)
+      const wrong = await app.inject({ ...flow, url: flow.url + '&code=other' })
+      expect(wrong.headers.location).toBe('/' + slug + '/?auth=failed')
+      const good = await connect(slug, 'Owner')
+      expect((await app.inject({ ...good, url: '/api/' + slug + '/session' })).json().connected).toBe(true)
+    }
+  })
   it('refuses a non-owner grant before storing it in the restricted pilot', async () => {
     const { app, begin, connect, store } = await testServer({ allowedUser: 'owner' })
     const save = store.put.bind(store)

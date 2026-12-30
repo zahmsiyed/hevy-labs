@@ -18,7 +18,9 @@ const rights = (id: AppId) =>
         ({
           'read-workout': 'read your logged workouts',
           'read-routine': 'read your saved routines',
-          'modify-routine': 'read routines and create copies after you confirm each change',
+          'modify-routine': ownerTest
+            ? 'read saved routines. Hevy also grants editing permission, but writes are disabled during testing'
+            : 'read routines and create copies after you confirm each change',
         })[scope],
     )
     .join(' and ')
@@ -27,6 +29,7 @@ const authResult = new URLSearchParams(location.search).get('auth')
 const controller = import.meta.env.VITE_CONTROLLER
 const contact = import.meta.env.VITE_CONTACT
 const hosting = import.meta.env.VITE_HOSTING_DISCLOSURE
+const ownerTest = import.meta.env.VITE_OWNER_TEST === 'true'
 const hostedSample = import.meta.env.VITE_HOSTED_SAMPLE === 'true'
 const legalReady = Boolean(controller && contact && hosting)
 function Info({ slug, page }: { slug: AppId; page: keyof typeof links }) {
@@ -37,6 +40,13 @@ function Info({ slug, page }: { slug: AppId; page: keyof typeof links }) {
       <h1>
         {name} · {links[page]}
       </h1>
+      {ownerTest && (
+        <p>
+          Only the owner can connect during this test. A secure cookie enables testing in an approved browser
+          for 30 days. The app checks the Hevy username during sign-in. Other visitors use fictional sample
+          records.
+        </p>
+      )}
       {legalReady && hostedSample && (
         <p role="status">
           Public sample by {controller}. Sign-in is off. The following connected features are reserved for the
@@ -175,8 +185,9 @@ function Login({ slug, close, configured }: { slug: AppId; close: () => void; co
       ) : (
         <>
           <p>
-            This build runs with sample data. Account access is unavailable until the operator configures the
-            Hevy integration and privacy details.
+            {ownerTest
+              ? 'Hevy sign-in is limited to the owner during testing. You can use the sample without an account.'
+              : 'This build runs with sample data. Account access requires a configured Hevy integration and privacy details.'}
           </p>
           <button className={s.primary} onClick={close}>
             Return to sample

@@ -33,6 +33,7 @@ export function parseClients(raw: unknown): Clients {
 interface Options {
   apps?: Clients
   allowedUser?: string
+  allowedUsername?: string
   apiOnly?: boolean
   store?: Store
   key?: Buffer
@@ -55,7 +56,14 @@ export async function buildGateway(config: Options = {}) {
   const store = config.store ?? memoryStore()
   const now = config.now ?? Date.now
   const security = vault(config.key ?? randomBytes(32))
-  const deps = { store, now, allowedUser: config.allowedUser, vault: security, send: config.send ?? fetch }
+  const deps = {
+    store,
+    now,
+    allowedUser: config.allowedUser,
+    allowedUsername: config.allowedUsername,
+    vault: security,
+    send: config.send ?? fetch,
+  }
   const dist = resolve(config.dist ?? 'dist')
   const server = Fastify({ logger: false, bodyLimit: 256 * 1024 })
   await server.register(cookie)

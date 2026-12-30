@@ -41,7 +41,7 @@ export class Simulator {
         refresh_token: 'refresh-' + n,
         expires_in: 3600,
         token_type: 'Bearer',
-        ...(!token && { user_id: user }),
+        ...(!token && { user_id: user, username: user }),
       })
     }
     if (origin !== 'https://api.hevyapp.com') throw new Error('Unexpected origin')

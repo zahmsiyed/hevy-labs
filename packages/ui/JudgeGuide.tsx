@@ -54,6 +54,9 @@ export function JudgeGuide({ slug }: { slug: AppId }) {
           </a>
         </section>
         <section>
+          {import.meta.env.VITE_OWNER_TEST === 'true' && (
+            <p>Hevy sign-in is currently restricted to the owner. Other visitors can use the sample.</p>
+          )}
           <h2>
             <Link2 />
             Using your own account

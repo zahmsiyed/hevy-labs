@@ -1,3 +1,4 @@
+import { ca } from './ca'
 import { Pool, type PoolClient } from 'pg'
 
 /** All timestamps are Unix milliseconds. Only opaque identifiers can appear in keys. */
@@ -59,7 +60,9 @@ function operations(db: Pool | PoolClient): Records {
 
 export async function postgres(url: string, provisioned = false): Promise<Store> {
   const pool = new Pool({
-    connectionString: url,
+    // node-postgres replaces an explicit ssl object when sslmode is in the URL.
+    connectionString: provisioned ? url.replace(/\?sslmode=verify-full$/, '') : url,
+    ...(provisioned ? { ssl: { ca, rejectUnauthorized: true } } : {}),
     // Session-pooled connections retain advisory locks. Keep idle connections short on functions.
     max: provisioned ? 2 : 16,
     idleTimeoutMillis: provisioned ? 1500 : 10000,

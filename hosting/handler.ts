@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { ownerPass, readInvite } from './owner'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { type AppId } from '../packages/core/catalog'
 
@@ -11,13 +11,12 @@ async function initialize() {
   const env = process.env
   if (
     !OWNER_TEST ||
-    RELEASE_ID !== 'gym-court' ||
     env.VERCEL_ENV !== 'production' ||
     env.LIFT_STAGE !== 'owner-test' ||
     env.POLICY_APPROVED !== 'true' ||
-    !env.HEVY_TEST_USER_ID?.trim() ||
-    !env.HEVY_PILOT_KEY ||
-    env.HEVY_PILOT_KEY.length < 32 ||
+    !env.HEVY_TEST_USERNAME?.trim() ||
+    !env.HEVY_OWNER_HASH ||
+    env.HEVY_OWNER_HASH.length < 32 ||
     !env.DATABASE_URL ||
     !env.HEVY_TOKEN_KEY
   )
@@ -37,6 +36,7 @@ async function initialize() {
     throw Error('Invalid session pool')
   const apps = parseClients(JSON.parse(env.HEVY_APPS ?? '{}'))
   if (Object.keys(apps).length !== 1 || !apps[RELEASE_ID]) throw Error('Unexpected client')
+  if (apps[RELEASE_ID]?.origin !== 'https://lift-' + RELEASE_ID + '.vercel.app') throw Error('Wrong host')
   const key = Buffer.from(env.HEVY_TOKEN_KEY, 'base64')
   if (key.length !== 32) throw Error('Invalid key')
   const store = await postgres(env.DATABASE_URL, true)
@@ -45,7 +45,7 @@ async function initialize() {
       apps,
       key,
       store,
-      allowedUser: env.HEVY_TEST_USER_ID,
+      allowedUsername: env.HEVY_TEST_USERNAME,
       apiOnly: true,
       redPenWrites: false,
     })
@@ -86,34 +86,41 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return send(200, { configured: false, connected: false, writesEnabled: false })
   if (
     !OWNER_TEST ||
-    !path ||
-    !path.startsWith(base) ||
-    !(
-      (read && ['session', 'connect', 'callback', 'data'].includes(path.slice(base.length))) ||
-      (req.method === 'POST' && path === base + 'disconnect')
-    )
+    !path?.startsWith(base) ||
+    req.headers.host !== 'lift-' + RELEASE_ID + '.vercel.app' ||
+    process.env.VERCEL_ENV !== 'production'
   )
     return send(404, { error: 'Page not found.' })
-  // Stop strangers before the authorization redirect can consume a Hevy tester slot.
-  // The callback separately checks the user ID returned by Hevy.
-  if (path === base + 'connect') {
-    const key = process.env.HEVY_PILOT_KEY
-    if (
-      !key ||
-      key.length < 32 ||
-      req.headers['sec-fetch-site'] !== 'same-origin' ||
-      req.headers['sec-fetch-mode'] !== 'navigate'
-    )
-      return send(403, { error: 'Private test.' })
-    const expected = Buffer.from('Basic ' + Buffer.from('owner:' + key).toString('base64'))
-    const provided = Buffer.from(req.headers.authorization ?? '')
-    if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
-      res.setHeader('WWW-Authenticate', 'Basic realm="Gym Court owner test"')
-      return send(401, { error: 'Owner access required.' })
-    }
-  }
-  delete req.headers.authorization
+  const action = path.slice(base.length)
+  if (!(
+    (read && ['session', 'connect', 'callback', 'data'].includes(action)) ||
+    (req.method === 'POST' && ['owner', 'disconnect'].includes(action))
+  ))
+    return send(404, { error: 'Page not found.' })
   try {
+    const pass = ownerPass(RELEASE_ID, process.env.HEVY_OWNER_HASH ?? '', process.env.HEVY_TOKEN_KEY ?? '')
+    if (action === 'owner') {
+      const cookie = pass.issue(await readInvite(req))
+      if (!cookie) return send(403, { error: 'Invalid owner pass.' })
+      res.setHeader('Set-Cookie', cookie)
+      res.setHeader('Location', root)
+      return send(303, {})
+    }
+    if (!pass.check(req.headers.cookie)) {
+      if (action === 'session')
+        return send(200, { configured: false, connected: false, writesEnabled: false })
+      if (action === 'callback') {
+        res.setHeader('Location', root + '?auth=failed')
+        return send(302, {})
+      }
+      if (action !== 'disconnect') return send(403, { error: 'Owner access required.' })
+    }
+    if (
+      action === 'connect' &&
+      (req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['sec-fetch-mode'] !== 'navigate')
+    )
+      return send(403, { error: 'Use the connect button.' })
+    delete req.headers.authorization
     gateway ??= initialize().catch((error) => {
       gateway = undefined
       throw error

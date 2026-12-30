@@ -30,6 +30,7 @@ interface Config {
   vault: Vault
   send: Transport
   allowedUser?: string
+  allowedUsername?: string
   now: () => number
 }
 
@@ -39,7 +40,7 @@ async function consume(records: Records, now: number, key: string, max: number) 
 }
 
 export function sessionService(
-  { store, vault, send, now, allowedUser }: Config,
+  { store, vault, send, now, allowedUser, allowedUsername }: Config,
   slug: AppId,
   client: OAuthClient,
 ) {
@@ -78,6 +79,8 @@ export function sessionService(
       const started = now()
       const data = await exchange(send, client, { code })
       if (allowedUser !== undefined && data.user_id !== allowedUser) throw disconnected()
+      if (allowedUsername !== undefined && data.username?.toLowerCase() !== allowedUsername.toLowerCase())
+        throw disconnected()
       const subject = vault.id(binding, data.user_id!)
       const cookie = vault.seal(binding, { subject, nonce: randomHandle() })
       const owner = ownerKey(subject)
